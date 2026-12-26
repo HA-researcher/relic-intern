@@ -4,10 +4,10 @@ import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { analyticsAvailable } from '@/lib/analytics'
 
+const OPERATOR = '融合奏'
 /** 一般公開の前に、必ず書きかえる */
-const OPERATOR = '（公開前に記入）'
 const CONTACT = '（公開前に記入）'
-const EFFECTIVE_ON = '（公開前に記入）'
+const EFFECTIVE_ON = '2026年12月26日'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (

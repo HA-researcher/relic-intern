@@ -1,0 +1,59 @@
+import type { FormEvent } from 'react'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { ignoreComposingEnter } from './ignoreComposingEnter'
+
+export interface AuthValues {
+  name: string
+  email: string
+  password: string
+}
+
+/** ログインと新規登録で共通の入力欄。デモ版なので、空欄でも形式が違っても進める */
+export function AuthForm({
+  mode,
+  onSubmit,
+}: {
+  mode: 'login' | 'signup'
+  onSubmit: (values: AuthValues) => Promise<void>
+}) {
+  const signingUp = mode === 'signup'
+
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const data = new FormData(e.currentTarget)
+    const text = (key: string) => String(data.get(key) ?? '')
+    void onSubmit({ name: text('name').trim(), email: text('email').trim(), password: text('password') })
+  }
+
+  return (
+    <form noValidate onSubmit={submit} onKeyDown={ignoreComposingEnter} className="grid gap-5">
+      {signingUp && (
+        <div className="grid gap-2">
+          <Label htmlFor="name">表示名</Label>
+          <Input id="name" name="name" autoComplete="nickname" />
+        </div>
+      )}
+      <div className="grid gap-2">
+        <Label htmlFor="email">メールアドレス</Label>
+        <Input id="email" name="email" type="email" autoComplete="email" />
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor="password">パスワード</Label>
+        <Input
+          id="password"
+          name="password"
+          type="password"
+          autoComplete={signingUp ? 'new-password' : 'current-password'}
+        />
+      </div>
+      <p className="rounded-xl bg-muted px-4 py-3 text-sm text-muted-foreground">
+        これはデモ版です。空欄のまま進めます。入力した内容が外部に送られることはなく、パスワードは保存しません。
+      </p>
+      <Button type="submit" size="lg">
+        {signingUp ? '登録してはじめる' : 'ログイン'}
+      </Button>
+    </form>
+  )
+}

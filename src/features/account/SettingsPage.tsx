@@ -1,5 +1,197 @@
-import { PageStub } from '@/components/PageStub'
+import { useQueryClient } from '@tanstack/react-query'
+import { ChevronRight, LogOut, Moon, Sun } from 'lucide-react'
+import { useId, useState, type FormEvent, type ReactNode } from 'react'
+import { Link } from 'react-router'
+import { toast } from 'sonner'
+import { useAuth } from '@/app/auth'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { demoData } from '@/data/localRepository'
+import { journalToday } from '@/lib/date'
+import { getTheme, setTheme, type Theme } from '@/lib/theme'
+import { ignoreComposingEnter } from './ignoreComposingEnter'
+import { formatPassUntil, isPassActive } from './pass'
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  const id = useId()
+  return (
+    <section aria-labelledby={id} className="grid gap-4 py-6">
+      <h2 id={id} className="font-bold">{title}</h2>
+      {children}
+    </section>
+  )
+}
+
+function ProfileSection() {
+  const { profile, updateProfile } = useAuth()
+  const saved = profile?.display_name ?? ''
+  const [name, setName] = useState(saved)
+
+  const save = async (e: FormEvent) => {
+    e.preventDefault()
+    // 空欄なら、新規登録で空欄にしたときと同じ名前にする
+    const next = name.trim() || 'ゲスト'
+    await updateProfile({ display_name: next })
+    setName(next)
+    toast.success('表示名を保存しました')
+  }
+
+  return (
+    <Section title="プロフィール">
+      <form onSubmit={save} onKeyDown={ignoreComposingEnter} className="grid gap-2">
+        <Label htmlFor="display-name">表示名</Label>
+        <div className="flex gap-2">
+          <Input
+            id="display-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoComplete="nickname"
+          />
+          <Button type="submit" variant="secondary" className="h-12" disabled={name === saved}>
+            保存
+          </Button>
+        </div>
+      </form>
+    </Section>
+  )
+}
+
+function ThemeSection() {
+  const [theme, setCurrent] = useState(getTheme)
+  const change = (value: string) => {
+    // 選択中のものをもう一度押すと空文字が来る
+    if (!value) return
+    setTheme(value as Theme)
+    setCurrent(value as Theme)
+  }
+  const item = 'h-12 flex-1 data-[state=on]:bg-secondary data-[state=on]:font-bold data-[state=on]:text-secondary-foreground'
+  return (
+    <Section title="画面の明るさ">
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        value={theme}
+        onValueChange={change}
+        aria-label="画面の明るさ"
+        className="w-full"
+      >
+        <ToggleGroupItem value="dark" className={item}>
+          <Moon aria-hidden />夜
+        </ToggleGroupItem>
+        <ToggleGroupItem value="light" className={item}>
+          <Sun aria-hidden />昼
+        </ToggleGroupItem>
+      </ToggleGroup>
+    </Section>
+  )
+}
+
+function ConfirmButton({
+  label,
+  title,
+  description,
+  action,
+  onConfirm,
+}: {
+  label: string
+  title: string
+  description: string
+  action: string
+  onConfirm: () => void
+}) {
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button variant="outline" className="h-12">{label}</Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>やめる</AlertDialogCancel>
+          <AlertDialogAction variant="destructive" onClick={onConfirm}>{action}</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}
+
+function DataSection() {
+  const client = useQueryClient()
+  const run = (change: () => void, message: string) => {
+    change()
+    // 無効化だけだと、消したはずのタネが再取得まで一瞬見えるので、キャッシュごと初期化する
+    void client.resetQueries()
+    toast.success(message)
+  }
+  return (
+    <Section title="デモのデータ">
+      <p className="text-sm text-muted-foreground">タネと下書きは、このブラウザの中だけに保存されています。</p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <ConfirmButton
+          label="サンプルデータに戻す"
+          title="サンプルデータに戻しますか？"
+          description="自分で書いたタネと下書きは消えて、サンプルに置き換わります。元には戻せません。"
+          action="サンプルに戻す"
+          onConfirm={() => run(demoData.restoreSamples, 'サンプルデータに戻しました')}
+        />
+        <ConfirmButton
+          label="データを空にする"
+          title="データを空にしますか？"
+          description="すべてのタネと下書きが消えます。元には戻せません。"
+          action="空にする"
+          onConfirm={() => run(demoData.clearAll, 'データを空にしました')}
+        />
+      </div>
+    </Section>
+  )
+}
 
 export function SettingsPage() {
-  return <PageStub title="設定" owner="D" />
+  const { profile, signOut } = useAuth()
+  const passUntil = profile?.pass_until ?? null
+  return (
+    <div className="divide-y">
+      <h1 className="pb-4 text-2xl font-bold">設定</h1>
+      <ProfileSection />
+      <ThemeSection />
+      <Link
+        to="/pass"
+        className="flex min-h-16 items-center justify-between gap-4 py-6 outline-none hover:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      >
+        <span>
+          <span className="block font-bold">シーズンパス</span>
+          <span className="mt-1 block text-sm text-muted-foreground">
+            {isPassActive(passUntil, journalToday()) ? `${formatPassUntil(passUntil)}まで有効` : '記録は無料で使えます'}
+          </span>
+        </span>
+        <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+      </Link>
+      <DataSection />
+      <div className="grid gap-2 pt-6">
+        <Button variant="outline" className="h-12" onClick={() => void signOut()}>
+          <LogOut aria-hidden />
+          ログアウト
+        </Button>
+        <p className="text-center text-sm text-muted-foreground">
+          タネと下書きは残ります。表示名とシーズンパスは、デモ版では元に戻ります。
+        </p>
+      </div>
+    </div>
+  )
 }

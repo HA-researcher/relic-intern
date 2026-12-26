@@ -13,7 +13,7 @@ export interface AuthValues {
   password: string
 }
 
-/** ログインと新規登録で共通の入力欄。まだ本物の認証がないので、空欄でも形式が違っても進める */
+/** ログインと新規登録で共通の入力欄。ベータ版では登録機能がないので、メールとパスワードを聞かない。まだ本物の認証がないので、空欄でも形式が違っても進める */
 export function AuthForm({
   mode,
   onSubmit,
@@ -37,32 +37,40 @@ export function AuthForm({
     <form noValidate onSubmit={submit} onKeyDown={ignoreComposingEnter} className="flex flex-1 flex-col gap-5">
       <InAppBrowserNote />
       <p className="text-sm leading-relaxed text-muted-foreground">
-        {BETA && 'ベータ版のあいだは、すべての機能を無料で使えます。'}
-        記録はこのブラウザの中だけに残り、ブラウザのデータを消すと失われます。空欄のまま進めます。パスワードは保存しません。
+        {BETA
+          ? 'ベータ版のため、登録機能はありません。すべての機能を無料で使えます。'
+          : '空欄のまま進めます。パスワードは保存しません。'}
         {analyticsAvailable && '使われ方を知るため Google アナリティクスを使います。書いた内容は送りません。設定で止められます。'}
+      </p>
+      <p className="text-sm leading-relaxed">
+        記録はこのブラウザの中だけに残ります。ブラウザのデータを消したり、しばらく開かなかったりすると、消えることがあります。
       </p>
       {signingUp && (
         <div className="grid gap-2">
-          <Label htmlFor="name">表示名</Label>
+          <Label htmlFor="name">表示名{BETA && '（なくても始められます）'}</Label>
           <Input id="name" name="name" autoComplete="nickname" />
         </div>
       )}
-      <div className="grid gap-2">
-        <Label htmlFor="email">メールアドレス</Label>
-        <Input id="email" name="email" type="email" autoComplete="email" />
-      </div>
-      <div className="grid gap-2">
-        <Label htmlFor="password">パスワード</Label>
-        <Input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete={signingUp ? 'new-password' : 'current-password'}
-        />
-      </div>
+      {!BETA && (
+        <>
+          <div className="grid gap-2">
+            <Label htmlFor="email">メールアドレス</Label>
+            <Input id="email" name="email" type="email" autoComplete="email" />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="password">パスワード</Label>
+            <Input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete={signingUp ? 'new-password' : 'current-password'}
+            />
+          </div>
+        </>
+      )}
       <div data-actions className="mt-auto grid gap-1">
         <Button type="submit" size="lg">
-          {signingUp ? '登録してはじめる' : 'ログイン'}
+          {BETA ? 'はじめる' : signingUp ? '登録してはじめる' : 'ログイン'}
         </Button>
         {children}
       </div>

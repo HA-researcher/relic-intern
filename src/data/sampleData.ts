@@ -114,9 +114,12 @@ const SAMPLES: Sample[] = [
   },
 ]
 
+const SAMPLE_ID = 'sample-'
+export const isSample = (seed: Seed) => seed.id.startsWith(SAMPLE_ID)
+
 export function createSampleData(userId: string, today: string): { seeds: Seed[]; prDrafts: PrDraft[] } {
   const seeds = SAMPLES.map(({ daysAgo, answers, ...rest }, i): Seed => {
-    const id = `sample-${i + 1}`
+    const id = `${SAMPLE_ID}${i + 1}`
     const occurred_on = addDays(today, -daysAgo)
     const at = `${occurred_on}T14:${String(59 - i).padStart(2, '0')}:00.000Z`
     const base = { user_id: userId, created_at: at, updated_at: at }

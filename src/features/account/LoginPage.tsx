@@ -2,6 +2,7 @@ import { Link, Navigate } from 'react-router'
 import { useAuth } from '@/app/auth'
 import { Button } from '@/components/ui/button'
 import { AuthForm } from './AuthForm'
+import { BETA } from './pass'
 
 export function LoginPage() {
   const { profile, signIn } = useAuth()
@@ -15,7 +16,7 @@ export function LoginPage() {
       </header>
       <AuthForm mode="login" onSubmit={({ email, password }) => signIn(email, password)}>
         <Button asChild variant="ghost">
-          <Link to="/signup">はじめての方は新規登録</Link>
+          <Link to="/signup">{BETA ? 'はじめての方へ' : 'はじめての方は新規登録'}</Link>
         </Button>
         <Button asChild variant="ghost"><Link to="/privacy">プライバシーポリシー</Link></Button>
       </AuthForm>

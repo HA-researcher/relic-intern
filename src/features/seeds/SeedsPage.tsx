@@ -1,8 +1,11 @@
 import { Link, useSearchParams } from 'react-router'
+import { ClearDataButton } from '@/components/ClearData'
+import { DataLossNote } from '@/components/DataLossNote'
 import { LoadError, Loading } from '@/components/LoadState'
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { usePrDrafts, useSeeds } from '@/data/hooks'
+import { isSample } from '@/data/sampleData'
 import { Notice } from './Notice'
 import { SeedCalendar } from './SeedCalendar'
 import { filterSeeds } from './seedFilter'
@@ -73,6 +76,17 @@ export function SeedsPage() {
         </Notice>
       ) : (
         <>
+          <aside aria-label="記録についての注意" className="mt-4 grid gap-3 border border-print p-4">
+            {seeds.some(isSample) && (
+              <>
+                <p className="text-sm leading-relaxed">
+                  はじめから入っているタネはサンプルです。空にしてから、自分の記録を始められます。
+                </p>
+                <ClearDataButton />
+              </>
+            )}
+            <DataLossNote />
+          </aside>
           <div className="mt-4 grid gap-3">
             <SeedSearch q={filter.q} onSearch={(q) => update({ q })} />
             <TagFilter seeds={seeds} filter={filter} onChange={(tag) => update({ tag })} />

@@ -1,20 +1,10 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { ChevronRight } from 'lucide-react'
 import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { useAuth } from '@/app/auth'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog'
+import { ClearDataButton, ConfirmButton, useReplaceData } from '@/components/ClearData'
+import { DataLossNote } from '@/components/DataLossNote'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -130,64 +120,20 @@ function SceneSection() {
   )
 }
 
-function ConfirmButton({
-  label,
-  title,
-  description,
-  action,
-  onConfirm,
-}: {
-  label: string
-  title: string
-  description: string
-  action: string
-  onConfirm: () => void
-}) {
-  return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="outline" className="h-12">{label}</Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>やめる</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={onConfirm}>{action}</AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  )
-}
-
 function DataSection() {
-  const client = useQueryClient()
-  const run = (change: () => void, message: string) => {
-    change()
-    // 無効化だけだと、消したはずのタネが再取得まで一瞬見えるので、キャッシュごと初期化する
-    void client.resetQueries()
-    toast.success(message)
-  }
+  const replace = useReplaceData()
   return (
     <Section title="データの保存場所">
-      <p className="text-sm text-muted-foreground">タネと下書きは、このブラウザの中だけに保存されています。</p>
+      <DataLossNote />
       <div className="grid gap-3 sm:grid-cols-2">
         <ConfirmButton
           label="サンプルデータに戻す"
           title="サンプルデータに戻しますか？"
           description="自分で書いたタネと下書きは消えて、サンプルに置き換わります。元には戻せません。"
           action="サンプルに戻す"
-          onConfirm={() => run(demoData.restoreSamples, 'サンプルデータに戻しました')}
+          onConfirm={() => replace(demoData.restoreSamples, 'サンプルデータに戻しました')}
         />
-        <ConfirmButton
-          label="データを空にする"
-          title="データを空にしますか？"
-          description="すべてのタネと下書きが消えます。元には戻せません。"
-          action="空にする"
-          onConfirm={() => run(demoData.clearAll, 'データを空にしました')}
-        />
+        <ClearDataButton />
       </div>
     </Section>
   )

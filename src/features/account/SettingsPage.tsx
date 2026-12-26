@@ -253,6 +253,9 @@ export function SettingsPage() {
         <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
       </Link>
       <TransferSection />
+      <Section title="使い方">
+        <Button asChild variant="outline" className="h-12"><Link to="/" state={{ guide: true }}>使い方をもう一度見る</Link></Button>
+      </Section>
       {analyticsAvailable && <AnalyticsSection />}
       <DataSection />
       <div className="grid gap-2 pt-6">

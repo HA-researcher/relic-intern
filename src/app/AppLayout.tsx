@@ -25,6 +25,7 @@ export function AppLayout() {
             <li key={to} className="flex-1">
               <NavLink
                 to={to}
+                data-guide={to}
                 end={to === '/'}
                 className={({ isActive }) =>
                   cn(

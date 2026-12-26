@@ -25,6 +25,7 @@
   --ring: #1f2c47;
   --print: #4a5d7c;
   --marker: #ffe27a;
+  --scrim: rgb(20 30 52 / 62%);
   --veil: 52%;
   --earth: #42322a;
   --earth-foreground: #fbf3e0;
@@ -53,6 +54,7 @@
   --ring: #f6f0df;
   --print: #a9b6dc;
   --marker: #6a5a2e;
+  --scrim: rgb(3 6 20 / 72%);
   --veil: 26%;
   --earth: #141833;
 }

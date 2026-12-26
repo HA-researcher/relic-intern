@@ -5,6 +5,7 @@ export const STORAGE_KEYS = {
   analytics: 'tanenote:analytics',
   composer: 'tanenote:composer',
   scene: 'tanenote:scene',
+  guide: 'tanenote:guide',
 } as const
 
 export function readJson<T>(key: string): T | null {

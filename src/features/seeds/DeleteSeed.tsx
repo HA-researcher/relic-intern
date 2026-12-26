@@ -1,7 +1,4 @@
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
-  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
-} from '@/components/ui/alert-dialog'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { Button } from '@/components/ui/button'
 
 interface Props {
@@ -14,25 +11,15 @@ interface Props {
 
 export function DeleteSeed({ title, used, disabled, onDelete }: Props) {
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="ghost" disabled={disabled} className="text-destructive hover:text-destructive">
-          このタネを削除する
-        </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>このタネを削除しますか？</AlertDialogTitle>
-          <AlertDialogDescription className="break-words">
-            「{title}」のメモ、文章、回答がすべて消え、元に戻せません。
-            {used && 'このタネから作った下書きは残ります。'}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>やめる</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={onDelete}>削除する</AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      title="このタネを削除しますか？"
+      description={<>「{title}」のメモ、文章、回答がすべて消え、元に戻せません。{used && 'このタネから作った下書きは残ります。'}</>}
+      action="削除する"
+      onConfirm={onDelete}
+    >
+      <Button variant="ghost" disabled={disabled} className="text-destructive hover:text-destructive">
+        このタネを削除する
+      </Button>
+    </ConfirmDialog>
   )
 }

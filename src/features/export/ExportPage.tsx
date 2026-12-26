@@ -1,17 +1,17 @@
-import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { toast } from 'sonner'
 import { useAuth } from '@/app/auth'
-import { LoadError, Loading } from '@/components/LoadState'
 import { ChipItem } from '@/components/ChipItem'
+import { LoadError, Loading } from '@/components/LoadState'
+import { PageHeader } from '@/components/PageHeader'
+import { RuledTextarea } from '@/components/RuledTextarea'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup } from '@/components/ui/toggle-group'
 import { useSeeds } from '@/data/hooks'
 import { BETA, canUsePaid, PASS_MONTHS, PASS_PRICE } from '@/features/account/pass'
 import { track } from '@/lib/analytics'
+import { copyText } from '@/lib/copyText'
 import { journalToday } from '@/lib/date'
 import type { Seed } from '@/types'
 import { requestText, seedToMarkdown, toMarkdown, type Purpose } from './markdown'
@@ -30,18 +30,11 @@ export function ExportPage() {
 
   return (
     <div className="grid gap-6">
-      <header>
-        <Button asChild variant="ghost" className="-ml-4 text-muted-foreground">
-          <Link to="/seeds">
-            <ArrowLeft aria-hidden />
-            タネ
-          </Link>
-        </Button>
-        <h1 className="mt-2 text-2xl font-bold">記録を書き出す</h1>
+      <PageHeader back={{ to: '/seeds', label: 'タネ' }} title="記録を書き出す">
         <p className="mt-2 leading-relaxed">
           ChatGPT や Claude などに渡したり、別の端末に引き継いだりできます。
         </p>
-      </header>
+      </PageHeader>
       {seeds.length === 0 ? (
         <>
           <p>書き出せるタネが、まだありません。</p>
@@ -76,18 +69,14 @@ function ExportForm({ seeds }: { seeds: Seed[] }) {
   const [requirements, setRequirements] = useState('')
   const [purpose, setPurpose] = useState<Purpose>('match')
   const text = toMarkdown(seeds, purpose, requirements)
-
   const request = requestText(purpose, requirements)
 
-  const copy = async (what: 'all' | 'request') => {
-    try {
-      await navigator.clipboard.writeText(what === 'all' ? text : request)
-      if (what === 'all') track('records_exported', { purpose, method: 'copy' })
-      toast.success(what === 'all' ? '全文をコピーしました' : '依頼文をコピーしました')
-    } catch {
-      toast.error('コピーできませんでした。下の文章を長押しして選んでください。')
-    }
+  const failed = 'コピーできませんでした。下の文章を長押しして選んでください。'
+  const copyAll = async () => {
+    const copied = await copyText(text, { done: '全文をコピーしました', failed })
+    if (copied) track('records_exported', { purpose, method: 'copy' })
   }
+  const copyRequest = () => copyText(request, { done: '依頼文をコピーしました', failed })
 
   const download = () => {
     const url = URL.createObjectURL(new Blob([text], { type: 'text/markdown;charset=utf-8' }))
@@ -118,12 +107,12 @@ function ExportForm({ seeds }: { seeds: Seed[] }) {
       </div>
       {purpose === 'match' && <div className="grid gap-2">
         <Label htmlFor="requirements">会社が求めること（なくても書き出せます）</Label>
-        <Textarea
+        <RuledTextarea
           id="requirements"
           value={requirements}
           onChange={(e) => setRequirements(e.target.value)}
           placeholder="募集要項の「求める人物像」などを貼る"
-          className="ruled max-h-80 min-h-30 rounded-none border-0 px-1 py-0"
+          className="max-h-80 min-h-30"
         />
       </div>}
       {purpose !== 'match' && (
@@ -140,10 +129,10 @@ function ExportForm({ seeds }: { seeds: Seed[] }) {
             人の名前やバイト先など、ほかの AI に渡したくないことが入っていないか、下の内容を確かめてください。
           </p>
         )}
-        <Button size="lg" onClick={() => void copy('all')}>{request ? '依頼文と記録をコピーする' : '記録をコピーする'}</Button>
+        <Button size="lg" onClick={() => void copyAll()}>{request ? '依頼文と記録をコピーする' : '記録をコピーする'}</Button>
         <Button variant="outline" className="h-12" onClick={download}>ファイルで保存する（.md）</Button>
         {request && (
-          <Button variant="ghost" onClick={() => void copy('request')}>依頼文だけをコピーする</Button>
+          <Button variant="ghost" onClick={() => void copyRequest()}>依頼文だけをコピーする</Button>
         )}
       </div>
       {request && <Preview title="AIへの依頼文" text={request} />}

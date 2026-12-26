@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { createSampleData } from '@/data/sampleData'
-import { displayTitle, filterSeeds, groupByDate, usedTags } from './seedFilter'
+import { displayTitle, filterSeeds, groupByDate } from './seedFilter'
 
 const { seeds } = createSampleData('u', '2026-05-20')
 const ids = (q: string, tags: string[] = []) => filterSeeds(seeds, { q, tags }).map((s) => s.id)
@@ -22,12 +22,6 @@ test('タグは選ぶほど絞られ、キーワードとも組み合わせら�
   expect(ids('', ['粘り強さ'])).toEqual(['sample-4', 'sample-6', 'sample-7'])
   expect(ids('', ['粘り強さ', '課題解決'])).toEqual(['sample-7'])
   expect(ids('先生', ['粘り強さ'])).toEqual(['sample-6'])
-})
-
-test('タグは多い順に、重複なく並ぶ', () => {
-  const tags = usedTags(seeds)
-  expect(new Set(tags).size).toBe(tags.length)
-  expect(tags.slice(0, 2).sort()).toEqual(['粘り強さ', '課題解決'].sort())
 })
 
 test('同じ日の複数のタネをまとめる', () => {

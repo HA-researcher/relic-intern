@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from 'react-router'
 import { LoadError, Loading } from '@/components/LoadState'
+import { Segments } from '@/components/Segments'
 import { Button } from '@/components/ui/button'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { usePrDrafts, useSeeds } from '@/data/hooks'
 import { Notice } from './Notice'
 import { SeedCalendar } from './SeedCalendar'
@@ -13,7 +13,7 @@ import { TagFilter } from './TagFilter'
 const VIEWS = [
   { id: 'list', label: '一覧' },
   { id: 'calendar', label: 'カレンダー' },
-]
+] as const
 
 /** 検索条件はすべて URL に持つ。詳細から戻っても、再読み込みしても消えない */
 export function SeedsPage() {
@@ -47,23 +47,13 @@ export function SeedsPage() {
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">タネ</h1>
         {seeds.length > 0 && (
-          <ToggleGroup
-            type="single"
-            variant="outline"
-            aria-label="表示の切り替え"
+          <Segments
+            label="表示の切り替え"
             value={view}
-            onValueChange={(v) => v && update({ view: v === 'calendar' ? v : null })}
-          >
-            {VIEWS.map(({ id, label }) => (
-              <ToggleGroupItem
-                key={id}
-                value={id}
-                className="h-11 px-4"
-              >
-                {label}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+            options={VIEWS}
+            onChange={(v) => update({ view: v === 'calendar' ? v : null })}
+            itemClassName="h-11 px-4"
+          />
         )}
       </div>
       {seeds.length === 0 ? (

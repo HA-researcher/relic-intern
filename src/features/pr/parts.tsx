@@ -1,8 +1,7 @@
-import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { Segments } from '@/components/Segments'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { missingStars } from '@/lib/stage'
 import { PR_KIND_LABEL, STARS, STYLE_LABEL, type PrConditions, type Seed } from '@/types'
 
@@ -27,36 +26,30 @@ export function StarGap({ seed }: { seed: Seed }) {
 function Choice<T extends string>({ label, value, options, onChange }: {
   label: string
   value: T
-  options: [T, ReactNode][]
+  options: { id: T; label: string }[]
   onChange: (value: T) => void
 }) {
   return (
     <div className="grid gap-2">
       <p className="text-sm font-medium">{label}</p>
-      <ToggleGroup
-        type="single"
-        variant="outline"
-        aria-label={label}
+      <Segments
+        label={label}
         value={value}
-        // 選択中のものをもう一度押すと空になるので、無視する
-        onValueChange={(v) => v && onChange(v as T)}
+        options={options}
+        onChange={onChange}
         className="w-full"
-      >
-        {options.map(([id, text]) => (
-          <ToggleGroupItem
-            key={id}
-            value={id}
-            className="h-11 flex-1"
-          >
-            {text}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+        itemClassName="h-11 flex-1"
+      />
     </div>
   )
 }
 
-const LENGTHS = [200, 300, 400, 600]
+const optionsOf = <T extends string>(labels: Record<T, string>) =>
+  (Object.entries(labels) as [T, string][]).map(([id, label]) => ({ id, label }))
+
+const KINDS = optionsOf(PR_KIND_LABEL)
+const STYLES = optionsOf(STYLE_LABEL)
+const LENGTHS = [200, 300, 400, 600].map((n) => ({ id: String(n), label: `${n}字` }))
 
 export type EditableConditions = Omit<PrConditions, 'strength'>
 
@@ -70,19 +63,19 @@ export function ConditionFields<T extends EditableConditions>({ value, onChange 
       <Choice
         label="種類"
         value={value.kind}
-        options={Object.entries(PR_KIND_LABEL) as [T['kind'], string][]}
+        options={KINDS}
         onChange={(kind) => onChange({ ...value, kind })}
       />
       <Choice
         label="文字数の上限"
         value={String(value.target_length)}
-        options={LENGTHS.map((n) => [String(n), `${n}字`])}
+        options={LENGTHS}
         onChange={(n) => onChange({ ...value, target_length: Number(n) })}
       />
       <Choice
         label="文体"
         value={value.writing_style}
-        options={Object.entries(STYLE_LABEL) as [T['writing_style'], string][]}
+        options={STYLES}
         onChange={(writing_style) => onChange({ ...value, writing_style })}
       />
       <div className="grid gap-2">

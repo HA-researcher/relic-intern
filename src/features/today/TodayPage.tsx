@@ -6,9 +6,9 @@ import { aiWriter } from '@/ai'
 import type { DailyQuestion } from '@/ai/writer'
 import { LoadError, Loading } from '@/components/LoadState'
 import { useFlyWords } from '@/components/meadow/meadowContext'
+import { RuledTextarea } from '@/components/RuledTextarea'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Textarea } from '@/components/ui/textarea'
 import { useCreateAnswer, useCreateSeed, useSeeds } from '@/data/hooks'
 import { track } from '@/lib/analytics'
 import { formatDate, journalToday } from '@/lib/date'
@@ -151,10 +151,10 @@ function Ask({ seeds, today, saving, setSaving, onRest }: {
         </p>
         {source && <p className="mt-2 text-sm text-muted-foreground">{formatDate(source.occurred_on)}のタネから</p>}
 
-        <Textarea
+        <RuledTextarea
           ref={field}
           aria-labelledby="question"
-          className="ruled mt-3 min-h-30 rounded-none border-0 px-1 py-0 font-note text-xl font-semibold"
+          className="mt-3 min-h-30 font-note text-xl font-semibold"
           placeholder={hint}
           value={body}
           disabled={saving}

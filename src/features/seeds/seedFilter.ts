@@ -21,13 +21,6 @@ export function filterSeeds(seeds: Seed[], { q, tags }: SeedFilter) {
   })
 }
 
-/** 使われているタグを、多い順に並べる */
-export function usedTags(seeds: Seed[]) {
-  const counts = new Map<string, number>()
-  for (const tag of seeds.flatMap((s) => s.tags)) counts.set(tag, (counts.get(tag) ?? 0) + 1)
-  return [...counts].sort((a, b) => b[1] - a[1]).map(([tag]) => tag)
-}
-
 /** 日付のうち先頭 length 文字が同じものをまとめる（10 = 日ごと、7 = 月ごと） */
 export function groupByDate(seeds: Seed[], length: 7 | 10) {
   const groups = new Map<string, Seed[]>()

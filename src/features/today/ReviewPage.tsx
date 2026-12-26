@@ -3,11 +3,11 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { aiWriter } from '@/ai'
 import { ChipItem } from '@/components/ChipItem'
+import { RuledTextarea } from '@/components/RuledTextarea'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup } from '@/components/ui/toggle-group'
 import { useUpdateSeed } from '@/data/hooks'
 import { formatDate } from '@/lib/date'
@@ -161,9 +161,9 @@ function Review({ seed }: { seed: Seed }) {
       {noTitle && <p id="title-error" role="alert" className="mt-2 text-sm text-destructive">タイトルを書いてください。</p>}
 
       <Label htmlFor="review-body" className="mt-6 text-base">ふり返り</Label>
-      <Textarea
+      <RuledTextarea
         id="review-body"
-        className="ruled mt-1 min-h-50 rounded-none border-0 px-1 py-0 font-note text-lg"
+        className="mt-1 min-h-50 font-note text-lg"
         value={draft.body}
         disabled={saving}
         aria-invalid={noBody}

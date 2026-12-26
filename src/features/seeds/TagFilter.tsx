@@ -1,7 +1,8 @@
 import { PenCircle } from '@/components/PenCircle'
+import { countTags } from '@/lib/tags'
 import { cn } from '@/lib/utils'
 import type { Seed } from '@/types'
-import { filterSeeds, usedTags, type SeedFilter } from './seedFilter'
+import { filterSeeds, type SeedFilter } from './seedFilter'
 
 interface Props {
   seeds: Seed[]
@@ -13,7 +14,7 @@ interface Props {
 export function TagFilter({ seeds, filter, onChange }: Props) {
   const { q, tags } = filter
   // URL で指定されたタグは、使われていなくても外せるように出しておく
-  const all = [...new Set([...usedTags(seeds), ...tags])]
+  const all = [...new Set([...countTags(seeds).map(([tag]) => tag), ...tags])]
   if (all.length === 0) return null
   return (
     <div

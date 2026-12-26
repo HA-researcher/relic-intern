@@ -1,4 +1,7 @@
-import type { PrDraft, PrSection, Seed } from '@/types'
+import { STARS, type PrDraft, type PrSection, type PrSectionRole, type Seed } from '@/types'
+
+export const roleLabel = (role: PrSectionRole) =>
+  role === 'opening' ? '書き出し' : role === 'closing' ? '結び' : STARS.find((s) => s.id === role)!.label
 
 export interface TextPart {
   text: string

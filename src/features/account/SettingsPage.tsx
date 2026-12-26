@@ -1,30 +1,19 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { ChevronRight } from 'lucide-react'
 import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { useAuth } from '@/app/auth'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { SEASONS } from '@/components/meadow/palette'
+import { Segments } from '@/components/Segments'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Checkbox } from '@/components/ui/checkbox'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { demoData } from '@/data/localRepository'
+import { useResetData } from '@/data/hooks'
 import { analyticsAllowed, analyticsAvailable, setAnalyticsAllowed } from '@/lib/analytics'
 import { journalToday } from '@/lib/date'
-import { SEASONS } from '@/components/meadow/palette'
-import { setScene, useScene } from '@/lib/scene'
+import { setScene, useScene, type Season } from '@/lib/scene'
 import { getTheme, setTheme, type Theme } from '@/lib/theme'
 import { ignoreComposingEnter } from './ignoreComposingEnter'
 import { BETA, formatPassUntil, isPassActive } from './pass'
@@ -73,55 +62,43 @@ function ProfileSection() {
   )
 }
 
+/** 設定の中の、横いっぱいに並べた切り替え */
+const WIDE = { className: 'w-full', itemClassName: 'h-12 flex-1' }
+
+const THEMES: { id: Theme; label: string }[] = [
+  { id: 'dark', label: '夜' },
+  { id: 'light', label: '昼' },
+]
+
 function ThemeSection() {
   const [theme, setCurrent] = useState(getTheme)
-  const change = (value: string) => {
-    // 選択中のものをもう一度押すと空文字が来る
-    if (!value) return
-    setTheme(value as Theme)
-    setCurrent(value as Theme)
+  const change = (next: Theme) => {
+    setTheme(next)
+    setCurrent(next)
   }
   return (
     <Section title="画面の明るさ">
-      <ToggleGroup
-        type="single"
-        variant="outline"
-        value={theme}
-        onValueChange={change}
-        aria-label="画面の明るさ"
-        className="w-full"
-      >
-        <ToggleGroupItem value="dark" className="h-12 flex-1">
-          夜
-        </ToggleGroupItem>
-        <ToggleGroupItem value="light" className="h-12 flex-1">
-          昼
-        </ToggleGroupItem>
-      </ToggleGroup>
+      <Segments label="画面の明るさ" value={theme} options={THEMES} onChange={change} {...WIDE} />
     </Section>
   )
 }
 
+const SEASON_OPTIONS = [
+  { id: 'now', label: '今の季節', className: 'flex-[2]' },
+  ...SEASONS.map((label, i) => ({ id: String(i), label })),
+]
+
 function SceneSection() {
   const { season, bugs } = useScene()
-  const change = (value: string) => {
-    if (value) setScene({ season: value === 'now' ? null : (Number(value) as 0 | 1 | 2 | 3) })
-  }
   return (
     <Section title="花畑">
-      <ToggleGroup
-        type="single"
-        variant="outline"
+      <Segments
+        label="花畑の季節"
         value={season === null ? 'now' : String(season)}
-        onValueChange={change}
-        aria-label="花畑の季節"
-        className="w-full"
-      >
-        <ToggleGroupItem value="now" className="h-12 flex-[2]">今の季節</ToggleGroupItem>
-        {SEASONS.map((name, i) => (
-          <ToggleGroupItem key={name} value={String(i)} className="h-12 flex-1">{name}</ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+        options={SEASON_OPTIONS}
+        onChange={(v) => setScene({ season: v === 'now' ? null : (Number(v) as Season) })}
+        {...WIDE}
+      />
       <Label className="flex min-h-11 items-center gap-3 text-base font-normal">
         <Checkbox checked={bugs} onCheckedChange={(on) => setScene({ bugs: on === true })} />
         ちょうちょと蛍を出す
@@ -130,92 +107,54 @@ function SceneSection() {
   )
 }
 
-function ConfirmButton({
-  label,
-  title,
-  description,
-  action,
-  onConfirm,
-}: {
-  label: string
-  title: string
-  description: string
-  action: string
-  onConfirm: () => void
-}) {
-  return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="outline" className="h-12">{label}</Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>やめる</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={onConfirm}>{action}</AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  )
-}
-
 function DataSection() {
-  const client = useQueryClient()
-  const run = (change: () => void, message: string) => {
-    change()
-    // 無効化だけだと、消したはずのタネが再取得まで一瞬見えるので、キャッシュごと初期化する
-    void client.resetQueries()
+  const { restoreSamples, clearAll } = useResetData()
+  const run = (reset: () => void, message: string) => {
+    reset()
     toast.success(message)
   }
   return (
     <Section title="データの保存場所">
       <p className="text-sm text-muted-foreground">タネと下書きは、このブラウザの中だけに保存されています。</p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <ConfirmButton
-          label="サンプルデータに戻す"
+        <ConfirmDialog
           title="サンプルデータに戻しますか？"
           description="自分で書いたタネと下書きは消えて、サンプルに置き換わります。元には戻せません。"
           action="サンプルに戻す"
-          onConfirm={() => run(demoData.restoreSamples, 'サンプルデータに戻しました')}
-        />
-        <ConfirmButton
-          label="データを空にする"
+          onConfirm={() => run(restoreSamples, 'サンプルデータに戻しました')}
+        >
+          <Button variant="outline" className="h-12">サンプルデータに戻す</Button>
+        </ConfirmDialog>
+        <ConfirmDialog
           title="データを空にしますか？"
           description="すべてのタネと下書きが消えます。元には戻せません。"
           action="空にする"
-          onConfirm={() => run(demoData.clearAll, 'データを空にしました')}
-        />
+          onConfirm={() => run(clearAll, 'データを空にしました')}
+        >
+          <Button variant="outline" className="h-12">データを空にする</Button>
+        </ConfirmDialog>
       </div>
     </Section>
   )
 }
 
+const ANALYTICS = [
+  { id: 'on', label: '送る' },
+  { id: 'off', label: '送らない' },
+] as const
+
 function AnalyticsSection() {
   const [allowed, setAllowed] = useState(analyticsAllowed)
-  const change = (value: string) => {
-    if (!value) return
-    setAnalyticsAllowed(value === 'on')
-    setAllowed(value === 'on')
+  const change = (next: 'on' | 'off') => {
+    setAnalyticsAllowed(next === 'on')
+    setAllowed(next === 'on')
   }
   return (
     <Section title="使われ方の計測">
       <p className="text-sm leading-relaxed">
         アプリを良くするため、開いた画面と、保存や書き出しなどの操作を Google アナリティクスに送ります。書いた内容、検索した言葉、名前、メールアドレスは送りません。
       </p>
-      <ToggleGroup
-        type="single"
-        variant="outline"
-        value={allowed ? 'on' : 'off'}
-        onValueChange={change}
-        aria-label="使われ方の計測"
-        className="w-full"
-      >
-        <ToggleGroupItem value="on" className="h-12 flex-1">送る</ToggleGroupItem>
-        <ToggleGroupItem value="off" className="h-12 flex-1">送らない</ToggleGroupItem>
-      </ToggleGroup>
+      <Segments label="使われ方の計測" value={allowed ? 'on' : 'off'} options={ANALYTICS} onChange={change} {...WIDE} />
     </Section>
   )
 }

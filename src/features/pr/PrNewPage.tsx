@@ -13,6 +13,7 @@ import { useCreatePrDraft, usePrDrafts, useSeeds } from '@/data/hooks'
 import { track } from '@/lib/analytics'
 import { formatDate } from '@/lib/date'
 import { missingStars, seedTitle, stageOf } from '@/lib/stage'
+import { countTags } from '@/lib/tags'
 import { cn, countChars } from '@/lib/utils'
 import type { PrDraft, Seed } from '@/types'
 import { ConditionFields, StarGap, type EditableConditions } from './parts'
@@ -20,13 +21,6 @@ import { ConditionFields, StarGap, type EditableConditions } from './parts'
 const MAX_SEEDS = 3
 /** 強みを決めずに、すべてのタネから選ぶ */
 const ANY = '*'
-
-/** 強みの候補。タネの多い順 */
-function countStrengths(seeds: Seed[]) {
-  const counts = new Map<string, number>()
-  for (const tag of seeds.flatMap((s) => [...new Set(s.tags)])) counts.set(tag, (counts.get(tag) ?? 0) + 1)
-  return [...counts].sort((a, b) => b[1] - a[1])
-}
 
 export function PrNewPage() {
   const seeds = useSeeds()
@@ -109,7 +103,7 @@ function PrForm({ seeds, drafts }: { seeds: Seed[]; drafts: PrDraft[] }) {
           onValueChange={(v) => v && select(v, selected.filter((s) => fits(s, v)).map((s) => s.id))}
           className="w-full flex-wrap"
         >
-          {[...countStrengths(seeds), [ANY, seeds.length] as const].map(([tag, count]) => (
+          {[...countTags(seeds), [ANY, seeds.length] as const].map(([tag, count]) => (
             <ChipItem
               key={tag}
               value={tag}

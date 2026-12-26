@@ -11,6 +11,7 @@ const FEATURES = [
   { label: '1日1問と単語メモ', free: true },
   { label: '振り返りの文章づくり', free: true },
   { label: 'タネの一覧、検索、カレンダー', free: true },
+  { label: '書き出した記録の取り込み', free: true },
   { label: '自己PR・ガクチカの下書き作成', free: false },
   { label: '文字数、応募先、文体に合わせた作り分け', free: false },
   { label: 'ほかのAIに渡せる、記録の書き出し', free: false },

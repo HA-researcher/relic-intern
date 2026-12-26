@@ -40,6 +40,7 @@ npm run dev
 | `/pr/:id` | 下書きの確認、編集、コピー |
 | `/settings` | 設定 |
 | `/export` | 記録を Markdown で書き出す（パスが必要） |
+| `/import` | 書き出した記録や、AI が整理した記録を取り込む（無料） |
 | `/pass` | 1か月パス（500円の仮説、自動更新なし、決済なし） |
 
 設計の資料: [ビジュアルの方針](docs/DESIGN.md)、[作業分担の記録](docs/WORK_PLAN.md)

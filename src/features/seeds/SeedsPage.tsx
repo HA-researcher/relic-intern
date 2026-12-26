@@ -69,6 +69,7 @@ export function SeedsPage() {
       {seeds.length === 0 ? (
         <Notice title="最初のタネを植えましょう" text="1日1問に答えると、ここに経験が貯まっていきます。">
           <Button asChild size="lg" className="w-full sm:w-auto"><Link to="/">今日の1問に答える</Link></Button>
+          <Button asChild variant="ghost"><Link to="/import">書き出した記録を取り込む</Link></Button>
         </Notice>
       ) : (
         <>

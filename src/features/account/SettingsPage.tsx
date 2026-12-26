@@ -161,6 +161,17 @@ function DataSection() {
   )
 }
 
+function TransferSection() {
+  return (
+    <Section title="記録の整理と引き継ぎ">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Button asChild variant="outline" className="h-12"><Link to="/export">記録を書き出す</Link></Button>
+        <Button asChild variant="outline" className="h-12"><Link to="/import">記録を取り込む</Link></Button>
+      </div>
+    </Section>
+  )
+}
+
 export function SettingsPage() {
   const { profile, signOut } = useAuth()
   const passUntil = profile?.pass_until ?? null
@@ -181,6 +192,7 @@ export function SettingsPage() {
         </span>
         <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
       </Link>
+      <TransferSection />
       <DataSection />
       <div className="grid gap-2 pt-6">
         <Button variant="outline" className="h-12" onClick={() => void signOut()}>

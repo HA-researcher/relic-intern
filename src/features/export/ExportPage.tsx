@@ -4,14 +4,22 @@ import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { useAuth } from '@/app/auth'
 import { LoadError, Loading } from '@/components/LoadState'
+import { ChipItem } from '@/components/ChipItem'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { ToggleGroup } from '@/components/ui/toggle-group'
 import { useSeeds } from '@/data/hooks'
 import { isPassActive, PASS_MONTHS, PASS_PRICE } from '@/features/account/pass'
 import { journalToday } from '@/lib/date'
 import type { Seed } from '@/types'
-import { seedToMarkdown, toMarkdown } from './markdown'
+import { seedToMarkdown, toMarkdown, type Purpose } from './markdown'
+
+const PURPOSES: { id: Purpose; label: string }[] = [
+  { id: 'match', label: '会社に合う経験を選ぶ' },
+  { id: 'tidy', label: 'いらない記録を整理する' },
+  { id: 'move', label: '別の端末に引き継ぐ' },
+]
 
 export function ExportPage() {
   const { profile } = useAuth()
@@ -30,7 +38,7 @@ export function ExportPage() {
         </Button>
         <h1 className="mt-2 text-2xl font-bold">記録を書き出す</h1>
         <p className="mt-2 leading-relaxed">
-          ChatGPT や Claude などに貼ると、会社に合う経験を選んでもらえます。
+          ChatGPT や Claude などに渡したり、別の端末に引き継いだりできます。
         </p>
       </header>
       {seeds.length === 0 ? (
@@ -65,7 +73,8 @@ function Locked({ seeds }: { seeds: Seed[] }) {
 
 function ExportForm({ seeds }: { seeds: Seed[] }) {
   const [requirements, setRequirements] = useState('')
-  const text = toMarkdown(seeds, requirements)
+  const [purpose, setPurpose] = useState<Purpose>('match')
+  const text = toMarkdown(seeds, purpose, requirements)
 
   const copy = async () => {
     try {
@@ -89,6 +98,20 @@ function ExportForm({ seeds }: { seeds: Seed[] }) {
   return (
     <>
       <div className="grid gap-2">
+        <p className="text-sm font-medium">使いみち</p>
+        <ToggleGroup
+          type="single"
+          spacing={2}
+          aria-label="使いみち"
+          value={purpose}
+          // 選択中のものをもう一度押すと空になるので、無視する
+          onValueChange={(v) => v && setPurpose(v as Purpose)}
+          className="flex-wrap"
+        >
+          {PURPOSES.map(({ id, label }) => <ChipItem key={id} value={id}>{label}</ChipItem>)}
+        </ToggleGroup>
+      </div>
+      {purpose === 'match' && <div className="grid gap-2">
         <Label htmlFor="requirements">会社が求めること（なくても書き出せます）</Label>
         <Textarea
           id="requirements"
@@ -97,11 +120,21 @@ function ExportForm({ seeds }: { seeds: Seed[] }) {
           placeholder="募集要項の「求める人物像」などを貼る"
           className="ruled max-h-80 min-h-30 rounded-none border-0 px-1 py-0"
         />
-      </div>
-      <div className="grid gap-3">
-        <p className="text-sm leading-relaxed">
-          人の名前やバイト先など、ほかの AI に渡したくないことが入っていないか、下の内容を確かめてください。
+      </div>}
+      {purpose !== 'match' && (
+        <p className="leading-relaxed">
+          {purpose === 'tidy'
+            ? 'AI の返事は「記録を取り込む」に貼ります。消す記録は、そこで自分で選べます。'
+            : '新しい端末の「記録を取り込む」で読み込みます。自己PRの下書きとパスは引き継がれません。'}
+          <Link to="/import" className="ml-1 inline-flex min-h-11 items-center underline decoration-print underline-offset-[6px]">記録を取り込む</Link>
         </p>
+      )}
+      <div className="grid gap-3">
+        {purpose !== 'move' && (
+          <p className="text-sm leading-relaxed">
+            人の名前やバイト先など、ほかの AI に渡したくないことが入っていないか、下の内容を確かめてください。
+          </p>
+        )}
         <Button size="lg" onClick={copy}>全文をコピーする</Button>
         <Button variant="outline" className="h-12" onClick={download}>ファイルで保存する（.md）</Button>
       </div>

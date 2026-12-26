@@ -33,7 +33,7 @@ npm run dev
 | `/memo` | 単語でメモする |
 | `/seeds/:id/review` | 文章を確認する |
 | `/seeds/:id/planted` | 達成画面 |
-| `/privacy` | プライバシーポリシー（問い合わせ先は公開前に記入） |
+| `/privacy` | プライバシーポリシー（問い合わせは Google フォーム） |
 | `/seeds` | タネの一覧、カレンダー、検索 |
 | `/seeds/:id` | タネの詳細 |
 | `/pr` | 自己PR、ガクチカの下書き一覧 |

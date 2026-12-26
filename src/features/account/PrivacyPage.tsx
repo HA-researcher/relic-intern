@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button'
 import { analyticsAvailable } from '@/lib/analytics'
 
 const OPERATOR = '融合奏'
-/** 一般公開の前に、必ず書きかえる */
-const CONTACT = '（公開前に記入）'
+const CONTACT_FORM =
+  'https://docs.google.com/forms/d/e/1FAIpQLSfGUS4z994zRUIwv4dPlEsh3dcijGp8jS5-xT-ywvxebq5_uA/viewform'
 const EFFECTIVE_ON = '2026年12月26日'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -99,9 +99,14 @@ export function PrivacyPage() {
       </Section>
 
       <Section title="運営者と問い合わせ先">
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+        <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1">
           <dt>運営者</dt><dd>{OPERATOR}</dd>
-          <dt>問い合わせ先</dt><dd>{CONTACT}</dd>
+          <dt>問い合わせ先</dt>
+          <dd>
+            <a href={CONTACT_FORM} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline decoration-print underline-offset-[6px]">
+              問い合わせフォーム
+            </a>
+          </dd>
           <dt>適用を始める日</dt><dd>{EFFECTIVE_ON}</dd>
         </dl>
       </Section>

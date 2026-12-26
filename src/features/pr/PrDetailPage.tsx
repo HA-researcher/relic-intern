@@ -16,7 +16,7 @@ import {
   PR_KIND_LABEL, STARS, STYLE_LABEL,
   type PrConditions, type PrDraft, type PrSection, type PrSectionRole, type Seed,
 } from '@/types'
-import { ConditionFields, LoadError, Loading, StarGap } from './parts'
+import { ConditionFields, LoadError, Loading, OwnWords, StarGap } from './parts'
 import { joinSections, sourceSeed, splitQuotes, unusedAnswers } from './quotes'
 
 const roleLabel = (role: PrSectionRole) =>
@@ -109,7 +109,7 @@ function DraftView({ draft, seeds, onDelete }: { draft: PrDraft; seeds: Seed[]; 
 
       <div className="mt-5 flex flex-wrap items-baseline justify-between gap-2">
         <p className="text-sm">
-          <QuoteMark>この色</QuoteMark> はあなたの言葉
+          <OwnWords>この下地</OwnWords> はあなたの言葉
         </p>
         <p aria-live="polite" className={cn('text-sm', over > 0 && 'font-bold text-destructive')}>
           <span className="text-lg font-bold">{length}</span> / {draft.target_length}字
@@ -137,7 +137,7 @@ function DraftView({ draft, seeds, onDelete }: { draft: PrDraft; seeds: Seed[]; 
               <div className="flex min-h-11 items-center justify-between gap-3">
                 <h2 className="flex min-w-0 items-baseline gap-2 text-sm text-muted-foreground">
                   <span className="shrink-0 font-bold">{roleLabel(section.role)}</span>
-                  {source && <span className="truncate text-xs">{seedTitle(source)}</span>}
+                  {source && <span className="truncate">{seedTitle(source)}</span>}
                 </h2>
                 {editing === null && !remaking && (
                   <Button variant="ghost" className="-mr-3" onClick={() => setEditing(i)}>
@@ -148,7 +148,7 @@ function DraftView({ draft, seeds, onDelete }: { draft: PrDraft; seeds: Seed[]; 
               </div>
               <p className="leading-loose break-words whitespace-pre-wrap">
                 {splitQuotes(section.text, seeds).map((part, j) =>
-                  part.quoted ? <QuoteMark key={j}>{part.text}</QuoteMark> : part.text,
+                  part.quoted ? <OwnWords key={j}>{part.text}</OwnWords> : part.text,
                 )}
               </p>
             </section>
@@ -178,12 +178,6 @@ function DraftView({ draft, seeds, onDelete }: { draft: PrDraft; seeds: Seed[]; 
 
       <UsedSeeds draft={draft} seeds={seeds} />
     </>
-  )
-}
-
-function QuoteMark({ children }: { children: string }) {
-  return (
-    <mark className="rounded-sm bg-petal/20 box-decoration-clone px-0.5 py-0.5 font-note text-foreground">{children}</mark>
   )
 }
 
@@ -292,11 +286,11 @@ function UsedSeeds({ draft, seeds }: { draft: PrDraft; seeds: Seed[] }) {
       {seeds.length === 0 && (
         <p className="mt-2 text-sm text-muted-foreground">使ったタネは削除されています。文章は残りますが、作り直しはできません。</p>
       )}
-      <ul className="mt-3 grid gap-3">
+      <ul className="mt-3 divide-y border-y">
         {seeds.map((seed) => {
           const unused = unusedAnswers(seed, draft)
           return (
-            <li key={seed.id} className="rounded-2xl border bg-card px-4 py-2">
+            <li key={seed.id} className="py-3">
               <Link
                 to={`/seeds/${seed.id}`}
                 className="flex min-h-11 items-center rounded-md font-bold underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
@@ -306,8 +300,8 @@ function UsedSeeds({ draft, seeds }: { draft: PrDraft; seeds: Seed[] }) {
               {unused.length > 0 && (
                 <div className="pb-2 text-sm">
                   <p className="text-muted-foreground">この下書きに入っていない言葉</p>
-                  <ul className="mt-1 grid gap-1 font-note">
-                    {unused.map((a) => <li key={a.id} className="break-words whitespace-pre-wrap">{a.body}</li>)}
+                  <ul className="mt-1 grid gap-1 leading-loose">
+                    {unused.map((a) => <li key={a.id} className="whitespace-pre-wrap"><OwnWords>{a.body}</OwnWords></li>)}
                   </ul>
                 </div>
               )}

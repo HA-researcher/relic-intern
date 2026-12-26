@@ -11,7 +11,7 @@ import { formatDate } from '@/lib/date'
 import { missingStars, seedTitle, stageOf } from '@/lib/stage'
 import { cn, countChars } from '@/lib/utils'
 import type { PrDraft, Seed } from '@/types'
-import { ConditionFields, LoadError, Loading, StarGap, type EditableConditions } from './parts'
+import { ConditionFields, LoadError, Loading, OwnWords, StarGap, type EditableConditions } from './parts'
 
 const MAX_SEEDS = 3
 /** 強みを決めずに、すべてのタネから選ぶ */
@@ -108,7 +108,7 @@ function PrForm({ seeds, drafts }: { seeds: Seed[]; drafts: PrDraft[] }) {
             <ToggleGroupItem
               key={tag}
               value={tag}
-              className="h-11 max-w-full rounded-full bg-card px-4 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+              className="h-11 max-w-full rounded-full px-4 shadow-none data-[state=on]:border-foreground data-[state=on]:font-bold"
             >
               <span className="truncate">{tag === ANY ? '決めずに選ぶ' : tag}</span>
               <span className="text-xs">{count}件</span>
@@ -123,7 +123,7 @@ function PrForm({ seeds, drafts }: { seeds: Seed[]; drafts: PrDraft[] }) {
             <p className="mb-3 text-sm text-muted-foreground">
               3件まで選べます。最初に選んだタネが、文章の中心になります。
             </p>
-            <ul className="grid gap-3">
+            <ul className="divide-y border-y">
               {candidates.map((seed) => {
                 const order = selected.indexOf(seed)
                 return (
@@ -188,7 +188,7 @@ function SeedOption({ seed, drafts, checked, main, disabled, onChange }: {
   // 本人の言葉をそのまま見せる。回答がまだなければメモを出す
   const words = (seed.answers.find((a) => a.star === 'action') ?? seed.answers[0])?.body ?? seed.memos.join('、')
   return (
-    <li className={cn('rounded-2xl border bg-card px-4 py-3', checked && 'border-primary ring-1 ring-primary')}>
+    <li className="py-4">
       <label className={cn('flex cursor-pointer items-start gap-3', disabled && 'cursor-not-allowed opacity-60')}>
         <Checkbox
           checked={checked}
@@ -198,15 +198,15 @@ function SeedOption({ seed, drafts, checked, main, disabled, onChange }: {
         />
         <span className="grid min-w-0 flex-1 gap-1">
           <span className="font-bold break-words">{seedTitle(seed)}</span>
-          <span className="font-note break-words">{words}</span>
-          <span className="text-xs text-muted-foreground">
+          <span className="leading-loose"><OwnWords>{words}</OwnWords></span>
+          <span className="text-sm text-muted-foreground">
             {formatDate(seed.occurred_on)}
-            {main && <span className="ml-2 font-bold text-primary">文章の中心</span>}
+            {main && <span className="ml-2 font-bold text-foreground">文章の中心</span>}
           </span>
         </span>
         <Plant stage={stageOf(seed, drafts)} />
       </label>
-      <StarGap seed={seed} />
+      <div className="pl-9"><StarGap seed={seed} /></div>
     </li>
   )
 }

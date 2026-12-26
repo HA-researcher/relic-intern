@@ -27,6 +27,15 @@ export function LoadError({ onRetry }: { onRetry: () => void }) {
   )
 }
 
+/** 本人の言葉。蛍光ペンで引いたような下地で、つなぎの文と見分ける */
+export function OwnWords({ children }: { children: string }) {
+  return (
+    <mark className="rounded-sm bg-accent box-decoration-clone px-1 py-0.5 font-note break-words text-accent-foreground">
+      {children}
+    </mark>
+  )
+}
+
 /** 足りない STAR を示して、タネの詳細へ案内する */
 export function StarGap({ seed }: { seed: Seed }) {
   const missing = missingStars(seed)
@@ -37,7 +46,7 @@ export function StarGap({ seed }: { seed: Seed }) {
       <p className="text-muted-foreground">まだ空いているところ: {labels.join('、')}</p>
       <Link
         to={`/seeds/${seed.id}`}
-        className="inline-flex min-h-11 items-center rounded-md font-medium text-primary underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex min-h-11 items-center rounded-md font-medium underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         答えを足す
       </Link>
@@ -67,7 +76,7 @@ function Choice<T extends string>({ label, value, options, onChange }: {
           <ToggleGroupItem
             key={id}
             value={id}
-            className="h-11 flex-1 bg-card data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+            className="h-11 flex-1 shadow-none data-[state=on]:font-bold"
           >
             {text}
           </ToggleGroupItem>

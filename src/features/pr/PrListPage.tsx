@@ -24,7 +24,7 @@ export function PrListPage() {
           <p className="text-muted-foreground">強みを1つ選ぶと、これまでのタネから下書きを作れます。</p>
         </div>
       ) : (
-        <ul className="mt-6 grid gap-3">
+        <ul className="mt-4 divide-y border-y">
           {drafts.map((draft) => <DraftCard key={draft.id} draft={draft} />)}
         </ul>
       )}
@@ -41,15 +41,15 @@ function DraftCard({ draft }: { draft: PrDraft }) {
     <li>
       <Link
         to={`/pr/${draft.id}`}
-        className="grid gap-2 rounded-2xl border bg-card p-4 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+        className="group grid gap-2 rounded-md py-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span className="flex flex-wrap items-center gap-2">
-          <span className="font-bold">{PR_KIND_LABEL[draft.kind]}</span>
+          <span className="font-bold underline-offset-4 group-hover:underline">{PR_KIND_LABEL[draft.kind]}</span>
           {draft.strength && <Badge variant="secondary">{draft.strength}</Badge>}
           {draft.target_company && <span className="text-sm break-all">{draft.target_company}</span>}
         </span>
-        <span className="line-clamp-2 text-sm">{text}</span>
-        <span className="text-xs text-muted-foreground">
+        <span className="line-clamp-2 leading-relaxed">{text}</span>
+        <span className="text-sm text-muted-foreground">
           {formatDate(toDateKey(new Date(draft.created_at)))}に作成　{countChars(text)} / {draft.target_length}字
         </span>
       </Link>

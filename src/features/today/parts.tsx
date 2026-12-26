@@ -6,27 +6,30 @@ import { useSeeds } from '@/data/hooks'
 import { cn } from '@/lib/utils'
 import type { Seed } from '@/types'
 
-/** 絵日記の「絵」の欄の下に付く、日付などの記入欄 */
+/** 画面のいちばん上の、日付とタネの数 */
 export function PageStrip({ left, right }: { left: ReactNode; right: ReactNode }) {
   return (
-    <div className="flex border border-t-0 border-print text-sm">
-      <p className="flex-1 px-3 py-2">{left}</p>
-      <p className="border-l border-print px-3 py-2">{right}</p>
+    <div className="flex justify-between gap-4 text-sm font-bold">
+      <p>{left}</p>
+      <p>{right}</p>
     </div>
   )
 }
 
-/** スマホでは画面の高さいっぱいに広げ、Actions を親指の届く下寄りに置く */
-export function Screen({ children, className }: { children: ReactNode; className?: string }) {
+/**
+ * スマホでは画面の高さいっぱいに広げ、Actions を親指の届く下寄りに置く。
+ * meadow を付けると花畑を見せる画面になり、Actions は土の上に載る
+ */
+export function Screen({ children, meadow }: { children: ReactNode; meadow?: boolean }) {
   return (
-    <div className={cn('flex min-h-[calc(100dvh-7.5rem-env(safe-area-inset-bottom))] flex-col md:min-h-0', className)}>
+    <div className={cn('flex min-h-[calc(100dvh-6.5rem-env(safe-area-inset-bottom))] flex-col', meadow ? 'on-meadow md:min-h-[calc(100dvh-5rem)]' : 'md:min-h-0')}>
       {children}
     </div>
   )
 }
 
 export function Actions({ children }: { children: ReactNode }) {
-  return <div className="mt-auto flex flex-col gap-2 pt-8">{children}</div>
+  return <div data-actions className="mt-auto flex flex-col gap-1 pt-8">{children}</div>
 }
 
 /** URL の id からタネを読み、読み込み中、失敗、見つからないときの表示を引き受ける */

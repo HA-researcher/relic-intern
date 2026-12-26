@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -17,9 +17,12 @@ export interface AuthValues {
 export function AuthForm({
   mode,
   onSubmit,
+  children,
 }: {
   mode: 'login' | 'signup'
   onSubmit: (values: AuthValues) => Promise<void>
+  /** 送信ボタンの下に置くリンク */
+  children?: ReactNode
 }) {
   const signingUp = mode === 'signup'
 
@@ -31,8 +34,13 @@ export function AuthForm({
   }
 
   return (
-    <form noValidate onSubmit={submit} onKeyDown={ignoreComposingEnter} className="grid gap-5">
+    <form noValidate onSubmit={submit} onKeyDown={ignoreComposingEnter} className="flex flex-1 flex-col gap-5">
       <InAppBrowserNote />
+      <p className="text-sm leading-relaxed text-muted-foreground">
+        {BETA && 'ベータ版のあいだは、すべての機能を無料で使えます。'}
+        記録はこのブラウザの中だけに残り、ブラウザのデータを消すと失われます。空欄のまま進めます。パスワードは保存しません。
+        {analyticsAvailable && '使われ方を知るため Google アナリティクスを使います。書いた内容は送りません。設定で止められます。'}
+      </p>
       {signingUp && (
         <div className="grid gap-2">
           <Label htmlFor="name">表示名</Label>
@@ -52,14 +60,12 @@ export function AuthForm({
           autoComplete={signingUp ? 'new-password' : 'current-password'}
         />
       </div>
-      <p className="text-sm leading-relaxed text-muted-foreground">
-        {BETA && 'ベータ版のあいだは、すべての機能を無料で使えます。'}
-        記録はこのブラウザの中だけに残り、ブラウザのデータを消すと失われます。空欄のまま進めます。パスワードは保存しません。
-        {analyticsAvailable && '使われ方を知るため Google アナリティクスを使います。書いた内容は送りません。設定で止められます。'}
-      </p>
-      <Button type="submit" size="lg">
-        {signingUp ? '登録してはじめる' : 'ログイン'}
-      </Button>
+      <div data-actions className="mt-auto grid gap-1">
+        <Button type="submit" size="lg">
+          {signingUp ? '登録してはじめる' : 'ログイン'}
+        </Button>
+        {children}
+      </div>
     </form>
   )
 }

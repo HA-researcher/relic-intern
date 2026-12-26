@@ -1,18 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { aiWriter } from '@/ai'
 import type { DailyQuestion } from '@/ai/writer'
-import { Landscape } from '@/components/Landscape'
 import { LoadError, Loading } from '@/components/LoadState'
+import { useFlyWords } from '@/components/meadow/meadowContext'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
-import { useCreateAnswer, useCreateSeed, usePrDrafts, useSeeds } from '@/data/hooks'
+import { useCreateAnswer, useCreateSeed, useSeeds } from '@/data/hooks'
 import { track } from '@/lib/analytics'
 import { formatDate, journalToday } from '@/lib/date'
-import { missingStars, seedTitle, stageOf } from '@/lib/stage'
+import { missingStars, seedTitle } from '@/lib/stage'
 import { STARS, type Seed } from '@/types'
 import { hasMemoDraft, readComposer, saveComposer, type AnswerDraft } from './composer'
 import { Actions, PageStrip, Screen } from './parts'
@@ -20,7 +20,6 @@ import { excerpt } from './words'
 
 export function TodayPage() {
   const { data: seeds, isError, refetch } = useSeeds()
-  const { data: drafts = [] } = usePrDrafts()
   const today = journalToday()
   const [resting, setResting] = useState(() => readComposer().restedOn === today)
   const [saving, setSaving] = useState(false)
@@ -38,8 +37,7 @@ export function TodayPage() {
   const answered = seeds.some((s) => s.answers.some((a) => a.answered_on === today))
 
   return (
-    <Screen>
-      <Landscape stages={seeds.map((s) => stageOf(s, drafts))} className="h-40 md:h-52" />
+    <Screen meadow>
       <PageStrip left={formatDate(today)} right={`貯まったタネ ${seeds.length}`} />
       {/* 保存中は、達成画面へ移るまで回答欄のままにする */}
       {answered && !saving ? (
@@ -68,6 +66,8 @@ function Ask({ seeds, today, saving, setSaving, onRest }: {
   onRest: () => void
 }) {
   const navigate = useNavigate()
+  const fly = useFlyWords()
+  const field = useRef<HTMLTextAreaElement>(null)
   const createSeed = useCreateSeed()
   const createAnswer = useCreateAnswer()
   const [draft, setDraft] = useState(() => readComposer().answer)
@@ -119,6 +119,7 @@ function Ask({ seeds, today, saving, setSaving, onRest }: {
       await createAnswer.mutateAsync({ seed_id, star: q.star, question: q.question, body, answered_on: today })
       track('answer_saved', { deepening: q.seed_id !== null })
       saveComposer({ answer: undefined })
+      if (field.current) fly(field.current, body, seed_id)
       void navigate(`/seeds/${seed_id}/planted`)
     } catch {
       setSaving(false)
@@ -148,6 +149,7 @@ function Ask({ seeds, today, saving, setSaving, onRest }: {
       {source && <p className="mt-2 text-sm text-muted-foreground">{formatDate(source.occurred_on)}のタネから</p>}
 
       <Textarea
+        ref={field}
         aria-labelledby="question"
         className="ruled mt-3 min-h-30 rounded-none border-0 px-1 py-0 font-note text-xl font-semibold"
         placeholder={hint}
@@ -164,11 +166,11 @@ function Ask({ seeds, today, saving, setSaving, onRest }: {
         </Button>
       </div>
 
-      <div className="mt-2"><MemoLinks seeds={seeds} /></div>
       <Actions>
         <Button size="lg" disabled={!body.trim() || saving || switching} onClick={() => void save(question)}>
           {saving ? '残しています…' : 'この言葉を残す'}
         </Button>
+        <MemoLinks seeds={seeds} />
       </Actions>
     </>
   )

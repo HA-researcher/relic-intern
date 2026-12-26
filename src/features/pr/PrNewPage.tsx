@@ -208,7 +208,7 @@ function SeedOption({ seed, drafts, checked, main, disabled, onChange }: {
             {main && <span className="ml-2 font-bold text-foreground">文章の中心</span>}
           </span>
         </span>
-        <Plant stage={stageOf(seed, drafts)} />
+        <Plant stage={stageOf(seed, drafts)} id={seed.id} />
       </label>
       <div className="pl-9"><StarGap seed={seed} /></div>
     </li>

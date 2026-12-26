@@ -16,28 +16,34 @@ import { PlantedPage } from '@/features/today/PlantedPage'
 import { ReviewPage } from '@/features/today/ReviewPage'
 import { TodayPage } from '@/features/today/TodayPage'
 import { AppLayout } from './AppLayout'
+import { RootLayout } from './RootLayout'
 
 export const router = createBrowserRouter([
-  { path: '/login', element: <LoginPage /> },
-  { path: '/signup', element: <SignUpPage /> },
-  { path: '/privacy', element: <PrivacyPage /> },
   {
-    element: <AppLayout />,
+    element: <RootLayout />,
     children: [
-      { index: true, element: <TodayPage /> },
-      { path: 'memo', element: <MemoPage /> },
-      { path: 'seeds', element: <SeedsPage /> },
-      { path: 'seeds/:id', element: <SeedDetailPage /> },
-      { path: 'seeds/:id/review', element: <ReviewPage /> },
-      { path: 'seeds/:id/planted', element: <PlantedPage /> },
-      { path: 'pr', element: <PrListPage /> },
-      { path: 'pr/new', element: <PrNewPage /> },
-      { path: 'pr/:id', element: <PrDetailPage /> },
-      { path: 'export', element: <ExportPage /> },
-      { path: 'import', element: <ImportPage /> },
-      { path: 'pass', element: <PassPage /> },
-      { path: 'settings', element: <SettingsPage /> },
+      { path: '/login', element: <LoginPage /> },
+      { path: '/signup', element: <SignUpPage /> },
+      { path: '/privacy', element: <PrivacyPage /> },
+      {
+        element: <AppLayout />,
+        children: [
+          { index: true, element: <TodayPage /> },
+          { path: 'memo', element: <MemoPage /> },
+          { path: 'seeds', element: <SeedsPage /> },
+          { path: 'seeds/:id', element: <SeedDetailPage /> },
+          { path: 'seeds/:id/review', element: <ReviewPage /> },
+          { path: 'seeds/:id/planted', element: <PlantedPage /> },
+          { path: 'pr', element: <PrListPage /> },
+          { path: 'pr/new', element: <PrNewPage /> },
+          { path: 'pr/:id', element: <PrDetailPage /> },
+          { path: 'export', element: <ExportPage /> },
+          { path: 'import', element: <ImportPage /> },
+          { path: 'pass', element: <PassPage /> },
+          { path: 'settings', element: <SettingsPage /> },
+        ],
+      },
+      { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
-  { path: '*', element: <Navigate to="/" replace /> },
 ])

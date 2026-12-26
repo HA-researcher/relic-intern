@@ -76,7 +76,7 @@ function SeedDetail({ id }: { id: string }) {
       </Button>
 
       <header className="mt-2 flex items-start gap-4">
-        <Plant stage={stage} className="size-16" />
+        <Plant stage={stage} id={seed.id} className="size-16" />
         <div className="min-w-0 flex-1">
           <p className="text-sm text-muted-foreground">{formatDate(seed.occurred_on)}・{STAGE_LABEL[stage]}</p>
           <h1 className="mt-1 text-2xl font-bold break-words">{seed.title || <OwnWords>{title}</OwnWords>}</h1>

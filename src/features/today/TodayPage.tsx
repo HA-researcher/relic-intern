@@ -15,6 +15,7 @@ import { formatDate, journalToday } from '@/lib/date'
 import { missingStars, seedTitle } from '@/lib/stage'
 import { STARS, type Seed } from '@/types'
 import { hasMemoDraft, readComposer, saveComposer, type AnswerDraft } from './composer'
+import { Guide } from './Guide'
 import { Actions, PageStrip, Screen } from './parts'
 import { excerpt } from './words'
 
@@ -47,6 +48,7 @@ export function TodayPage() {
       ) : (
         <Ask seeds={seeds} today={today} saving={saving} setSaving={setSaving} onRest={() => rest(true)} />
       )}
+      {!saving && <Guide />}
     </Screen>
   )
 }
@@ -143,21 +145,23 @@ function Ask({ seeds, today, saving, setSaving, onRest }: {
   return (
     <>
       <h1 className="sr-only">今日の1問</h1>
-      <p className="mt-5 text-xl leading-relaxed font-bold [word-break:auto-phrase] md:text-2xl md:leading-relaxed" id="question" aria-live="polite">
-        {question.question}
-      </p>
-      {source && <p className="mt-2 text-sm text-muted-foreground">{formatDate(source.occurred_on)}のタネから</p>}
+      <div data-guide="question" className="mt-5">
+        <p className="text-xl leading-relaxed font-bold [word-break:auto-phrase] md:text-2xl md:leading-relaxed" id="question" aria-live="polite">
+          {question.question}
+        </p>
+        {source && <p className="mt-2 text-sm text-muted-foreground">{formatDate(source.occurred_on)}のタネから</p>}
 
-      <Textarea
-        ref={field}
-        aria-labelledby="question"
-        className="ruled mt-3 min-h-30 rounded-none border-0 px-1 py-0 font-note text-xl font-semibold"
-        placeholder={hint}
-        value={body}
-        disabled={saving}
-        onChange={(e) => update({ ...current(question), body: e.target.value })}
-      />
-      <div className="mt-2 -mx-5 flex flex-wrap justify-between">
+        <Textarea
+          ref={field}
+          aria-labelledby="question"
+          className="ruled mt-3 min-h-30 rounded-none border-0 px-1 py-0 font-note text-xl font-semibold"
+          placeholder={hint}
+          value={body}
+          disabled={saving}
+          onChange={(e) => update({ ...current(question), body: e.target.value })}
+        />
+      </div>
+      <div data-guide="skip" className="mt-2 -mx-5 flex flex-wrap justify-between">
         <Button variant="ghost" disabled={saving || switching} onClick={() => void another(question)}>
           別の質問にする
         </Button>

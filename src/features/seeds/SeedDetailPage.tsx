@@ -6,7 +6,9 @@ import { LoadError, Loading } from '@/components/LoadState'
 import { Plant } from '@/components/Plant'
 import { Button } from '@/components/ui/button'
 import { useDeleteSeed, usePrDrafts, useSeeds } from '@/data/hooks'
+import { useCopy } from '@/lib/copy'
 import { formatDate, toDateKey } from '@/lib/date'
+import { useMode } from '@/lib/mode'
 import { missingStars, STAGE_LABEL, stageOf } from '@/lib/stage'
 import { ASPECTS, PR_KIND_LABEL, STARS } from '@/types'
 import { DeleteSeed } from './DeleteSeed'
@@ -24,6 +26,8 @@ function SeedDetail({ id }: { id: string }) {
   const { data: seeds, isError, refetch } = useSeeds()
   const { data: drafts = [] } = usePrDrafts()
   const remove = useDeleteSeed()
+  const mode = useMode()
+  const copy = useCopy()
   const navigate = useNavigate()
   const fromList = useLocation().state?.fromList === true
 
@@ -45,7 +49,7 @@ function SeedDetail({ id }: { id: string }) {
   }
 
   const title = displayTitle(seed)
-  const stage = stageOf(seed, drafts)
+  const stage = stageOf(seed, drafts, mode)
   const missing = missingStars(seed)
   const used = drafts.filter((d) => d.seed_ids.includes(seed.id))
 
@@ -113,17 +117,15 @@ function SeedDetail({ id }: { id: string }) {
 
       <section className="mt-8">
         <h2 className="font-bold">あなたの言葉</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {missing.length > 0
-            ? `あと${missing.length}つ答えると、自己PRの材料がそろいます。`
-            : '自己PRの材料がそろいました。'}
+        <p className="mt-1 text-sm text-balance [word-break:auto-phrase] text-muted-foreground">
+          {copy.starsNote(missing.length)}
         </p>
         <div className="mt-2 divide-y border-y">
           {STARS.flatMap((star) => {
             const answers = seed.answers.filter((a) => a.star === star.id)
             // 同じ枠に複数の回答があることもある。0件なら空の枠を1つ出す
             return (answers.length > 0 ? answers : [undefined]).map((answer, i) => (
-              <StarSlot key={`${star.id}-${i}`} seedId={seed.id} star={star} answer={answer} />
+              <StarSlot key={`${star.id}-${i}`} seedId={seed.id} star={{ id: star.id, ...copy.stars[star.id] }} answer={answer} />
             ))
           })}
         </div>
@@ -159,8 +161,8 @@ function SeedDetail({ id }: { id: string }) {
         {seed.body === null ? (
           <Button asChild size="lg"><Link to={`/seeds/${seed.id}/review`}>このタネを文章にする</Link></Button>
         ) : (
-          <Button asChild size="lg">
-            <Link to={`/pr/new?seed=${encodeURIComponent(seed.id)}`}>このタネで自己PRを作る</Link>
+          <Button asChild size={mode === 'job' ? 'lg' : 'default'} variant={mode === 'job' ? 'default' : 'outline'}>
+            <Link to={`/pr/new?seed=${encodeURIComponent(seed.id)}`}>{copy.usePr}</Link>
           </Button>
         )}
         <div className="text-center">

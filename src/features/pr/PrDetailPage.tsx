@@ -32,7 +32,7 @@ export function PrDetailPage() {
     return (
       <div className="grid justify-items-start gap-4">
         <h1 className="text-xl font-bold">この下書きは見つかりませんでした</h1>
-        <Button asChild variant="outline"><Link to="/pr">下書きの一覧へ</Link></Button>
+        <Button asChild variant="outline"><Link to="/pr?view=drafts">下書きの一覧へ</Link></Button>
       </div>
     )
 
@@ -45,7 +45,7 @@ export function PrDetailPage() {
         try {
           await remove.mutateAsync(draft.id)
           toast('下書きを削除しました')
-          navigate('/pr', { replace: true })
+          navigate('/pr?view=drafts', { replace: true })
         } catch {
           remove.reset()
           toast.error('削除できませんでした。もう一度お試しください。')
@@ -85,7 +85,7 @@ function DraftView({ draft, seeds, onDelete }: { draft: PrDraft; seeds: Seed[]; 
   return (
     <>
       <Link
-        to="/pr"
+        to="/pr?view=drafts"
         className="-ml-1 inline-flex min-h-11 items-center gap-1 rounded-md pr-2 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
         <ChevronLeft aria-hidden className="size-4" />

@@ -1,13 +1,16 @@
 import { Link } from 'react-router'
 import { OwnWords } from '@/components/OwnWords'
 import { Plant } from '@/components/Plant'
+import { useCopy } from '@/lib/copy'
 import { formatDate } from '@/lib/date'
+import { useMode } from '@/lib/mode'
 import { missingStars, STAGE_LABEL, stageOf } from '@/lib/stage'
 import { STARS, type PrDraft, type Seed } from '@/types'
 import { displayTitle } from './seedFilter'
 
 function SeedRow({ seed, drafts }: { seed: Seed; drafts: PrDraft[] }) {
-  const stage = stageOf(seed, drafts)
+  const copy = useCopy()
+  const stage = stageOf(seed, drafts, useMode())
   const filled = STARS.length - missingStars(seed).length
   return (
     <Link
@@ -18,7 +21,7 @@ function SeedRow({ seed, drafts }: { seed: Seed; drafts: PrDraft[] }) {
       <Plant stage={stage} id={seed.id} className="size-16" />
       <div className="min-w-0 flex-1">
         <p className="text-sm text-muted-foreground">
-          {formatDate(seed.occurred_on)}・{STAGE_LABEL[stage]}・STAR {filled}/{STARS.length}
+          {formatDate(seed.occurred_on)}・{STAGE_LABEL[stage]}・{copy.filled(filled)}
         </p>
         <h3 className="mt-1 line-clamp-2 leading-relaxed font-bold break-words underline-offset-4 group-hover:underline">
           {seed.title || <OwnWords>{displayTitle(seed)}</OwnWords>}

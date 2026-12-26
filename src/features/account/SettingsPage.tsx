@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { useAuth } from '@/app/auth'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { SEASONS } from '@/components/meadow/palette'
+import { SEASONS } from '@/components/meadow/themes'
 import { Segments } from '@/components/Segments'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -14,6 +14,7 @@ import { useResetData } from '@/data/hooks'
 import { analyticsAllowed, analyticsAvailable, setAnalyticsAllowed } from '@/lib/analytics'
 import { setBgm, useBgm } from '@/lib/bgm'
 import { journalToday } from '@/lib/date'
+import { setMode, useMode, type Mode } from '@/lib/mode'
 import { setScene, useScene, type Season } from '@/lib/scene'
 import { getTheme, setTheme, type Theme } from '@/lib/theme'
 import { ignoreComposingEnter } from './ignoreComposingEnter'
@@ -65,6 +66,22 @@ function ProfileSection() {
 
 /** 設定の中の、横いっぱいに並べた切り替え */
 const WIDE = { className: 'w-full', itemClassName: 'h-12 flex-1' }
+
+const MODES: { id: Mode; label: string }[] = [
+  { id: 'esteem', label: '自己肯定感' },
+  { id: 'job', label: '就活' },
+]
+
+function ModeSection() {
+  return (
+    <Section title="モード">
+      <Segments label="モード" value={useMode()} options={MODES} onChange={setMode} {...WIDE} />
+      <p className="text-sm text-muted-foreground">
+        質問と画面の言葉、花の育ち方が変わります。書いた記録は、どちらでも同じものを使います。
+      </p>
+    </Section>
+  )
+}
 
 const THEMES: { id: Theme; label: string }[] = [
   { id: 'dark', label: '夜' },
@@ -196,6 +213,7 @@ export function SettingsPage() {
     <div className="divide-y">
       <h1 className="pb-4 text-2xl font-bold">設定</h1>
       <ProfileSection />
+      <ModeSection />
       <ThemeSection />
       <SceneSection />
       <BgmSection />

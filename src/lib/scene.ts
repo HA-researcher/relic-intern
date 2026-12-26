@@ -10,12 +10,14 @@ interface ScenePrefs {
   season: Season | null
   /** 虫が苦手な人のため、初期値はオフ */
   bugs: boolean
+  /** 花畑のテーマの id。いまは1つだけなので、選ぶ画面はない */
+  theme: string
 }
 
 /** 3〜5月が春(0)、6〜8月が夏(1)、9〜11月が秋(2)、12〜2月が冬(3) */
 export const seasonOf = (date: string) => (Math.floor((fromDateKey(date).getMonth() + 10) / 3) % 4) as Season
 
-let prefs: ScenePrefs = { season: null, bugs: false, ...readJson<Partial<ScenePrefs>>(STORAGE_KEYS.scene) }
+let prefs: ScenePrefs = { season: null, bugs: false, theme: 'classic', ...readJson<Partial<ScenePrefs>>(STORAGE_KEYS.scene) }
 const make = () => ({ ...prefs, shown: prefs.season ?? seasonOf(journalToday()), night: getTheme() === 'dark' })
 let snapshot = make()
 const listeners = new Set<() => void>()

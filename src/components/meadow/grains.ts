@@ -9,14 +9,14 @@ export function gather(
   to: Uint32Array,
   from: Uint32Array,
   sky: Uint32Array,
-  night: boolean,
+  paper: string,
   view: View,
   { noise, gatherDelay }: Layout,
   gathered: number,
 ) {
   const { w, h } = view
   const fade = smooth(clamp(gathered / 2.2))
-  const [r0, g0, b0] = rgb(night ? '#0c1230' : '#f4f1e4')
+  const [r0, g0, b0] = rgb(paper)
   for (let i = 0; i < to.length; i++) {
     const c = sky[i]
     to[i] =

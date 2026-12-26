@@ -3,6 +3,7 @@ import { useScene } from '@/lib/scene'
 import { cn } from '@/lib/utils'
 import { createMeadow, type MeadowEngine, type PlantInput } from './engine'
 import { MeadowContext, type Fly } from './meadowContext'
+import { themeOf } from './themes'
 
 const isTyping = () => document.activeElement?.matches('input, textarea') ?? false
 
@@ -14,22 +15,27 @@ export function Meadow({
   plants,
   ready,
   open,
+  lush,
   children,
 }: {
   plants: PlantInput[]
   ready: boolean
   open: boolean
+  /** 花が咲く演出を強め、前に咲いた花も奥に残す */
+  lush: boolean
   children: ReactNode
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const soil = useRef<HTMLDivElement>(null)
   const engine = useRef<MeadowEngine>(null)
   const loaded = useRef(false)
-  const { shown: season, night, bugs } = useScene()
+  const { shown: season, night, bugs, theme } = useScene()
+  const scene = useMemo(() => ({ season, night, bugs, lush, theme: themeOf(theme) }), [season, night, bugs, lush, theme])
+  const first = useRef(scene)
 
   useEffect(() => {
     const el = canvas.current!
-    const meadow = createMeadow(el, matchMedia('(prefers-reduced-motion: reduce)').matches)
+    const meadow = createMeadow(el, matchMedia('(prefers-reduced-motion: reduce)').matches, first.current)
     engine.current = meadow
     loaded.current = false
     let timer = 0
@@ -59,7 +65,7 @@ export function Meadow({
     }
   }, [])
 
-  useEffect(() => engine.current?.setScene({ season, night, bugs }), [season, night, bugs])
+  useEffect(() => engine.current?.setScene(scene), [scene])
   useEffect(() => {
     if (!ready) return
     engine.current?.setPlants(plants, loaded.current)

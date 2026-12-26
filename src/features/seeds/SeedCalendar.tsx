@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Plant } from '@/components/Plant'
 import { Button } from '@/components/ui/button'
 import { formatDate, formatMonth, fromDateKey, journalToday, monthCells, toDateKey } from '@/lib/date'
+import { useMode } from '@/lib/mode'
 import { GROWTH, stageOf } from '@/lib/stage'
 import { cn } from '@/lib/utils'
 import type { PrDraft, Seed } from '@/types'
@@ -21,6 +22,7 @@ interface Props {
 }
 
 export function SeedCalendar({ seeds, drafts, month: monthParam, day, onChange }: Props) {
+  const mode = useMode()
   const today = journalToday()
   const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(monthParam ?? '') ? monthParam! : today.slice(0, 7)
   const first = fromDateKey(`${month}-01`)
@@ -74,7 +76,7 @@ export function SeedCalendar({ seeds, drafts, month: monthParam, day, onChange }
                 </div>
               )
             // 複数ある日は、いちばん育っているタネの絵で表す
-            const best = items.map((s) => ({ id: s.id, stage: stageOf(s, drafts) })).sort((a, b) => GROWTH[b.stage] - GROWTH[a.stage])[0]
+            const best = items.map((s) => ({ id: s.id, stage: stageOf(s, drafts, mode) })).sort((a, b) => GROWTH[b.stage] - GROWTH[a.stage])[0]
             return (
               <button
                 key={date}

@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { CoachMarks, type CoachStep } from '@/components/CoachMarks'
+import { useCopy } from '@/lib/copy'
 import { isGuideSeen, markGuideSeen } from '@/lib/guide'
 
+/** どちらのモードでも同じ説明。続きは copy.ts から足す */
 const STEPS: CoachStep[] = [
   { target: 'question', title: '1日1問に答える', text: '思い出したことを、そのままの言葉で書きます。1行でも大丈夫です。' },
   { target: 'skip', title: '答えにくい日は', text: '別の質問に変えるか、休めます。休んでも、貯まったタネは減りません。' },
-  { target: '/seeds', title: '書いた言葉はタネになる', text: 'ここに貯まります。質問に答えるほど育って、花に近づきます。' },
-  { target: '/pr', title: 'タネから自己PRを作る', text: '強みを選ぶと、あなたの言葉を引用した下書きができます。' },
 ]
 
 /** 最初の演出で、花畑の形が見えてくるまで待つ時間。長いと、案内の前に書き始めてしまう */
@@ -16,6 +16,7 @@ const AFTER_OPENING = 2500
 /** はじめて開いたときに1度だけ、使い方を案内する。設定から、もう一度見られる */
 export function Guide() {
   const navigate = useNavigate()
+  const { guide } = useCopy()
   const asked = useLocation().state?.guide === true
   const [open, setOpen] = useState(false)
 
@@ -38,5 +39,5 @@ export function Guide() {
     // 再読み込みで、もう一度出ないようにする
     if (asked) void navigate('/', { replace: true, state: null })
   }
-  return <CoachMarks steps={STEPS} onClose={close} />
+  return <CoachMarks steps={[...STEPS, { target: '/seeds', ...guide.seeds }, { target: '/pr', ...guide.pr }]} onClose={close} />
 }

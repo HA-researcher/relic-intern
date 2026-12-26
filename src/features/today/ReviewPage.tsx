@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleGroup } from '@/components/ui/toggle-group'
 import { useUpdateSeed } from '@/data/hooks'
+import { useCopy } from '@/lib/copy'
 import { formatDate } from '@/lib/date'
 import { seedTitle } from '@/lib/stage'
 import { PRESET_TAGS, type Seed } from '@/types'
@@ -33,6 +34,7 @@ function initialDraft(seed: Seed): ReviewDraft | null {
 function Review({ seed }: { seed: Seed }) {
   const navigate = useNavigate()
   const updateSeed = useUpdateSeed()
+  const copy = useCopy()
   const [draft, setDraft] = useState(() => initialDraft(seed))
   /** 生成の依頼。新しいオブジェクトを入れるたびに、もう一度生成する */
   const [job, setJob] = useState(() => (draft ? null : { attempt: 0 }))
@@ -177,7 +179,7 @@ function Review({ seed }: { seed: Seed }) {
 
       <SourceWords seed={seed} />
 
-      <h2 id="tags" className="mt-8 font-bold">あてはまる強みに○</h2>
+      <h2 id="tags" className="mt-8 font-bold">{copy.tagsHeading}</h2>
       <ToggleGroup
         type="multiple"
         variant="outline"

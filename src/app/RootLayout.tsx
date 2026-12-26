@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router'
 import { Meadow } from '@/components/meadow/Meadow'
 import type { PlantInput } from '@/components/meadow/engine'
 import { usePrDrafts, useSeeds } from '@/data/hooks'
+import { useMode } from '@/lib/mode'
 import { stageOf } from '@/lib/stage'
 import { useAuth } from './auth'
 
@@ -22,15 +23,16 @@ const GREETING: PlantInput[] = [
 
 export function RootLayout() {
   const { profile } = useAuth()
+  const mode = useMode()
   const { data: seeds, isError } = useSeeds()
   const { data: drafts } = usePrDrafts()
   const { pathname } = useLocation()
   const plants = useMemo(
-    () => (profile ? (seeds ?? []).map((s) => ({ id: s.id, stage: stageOf(s, drafts ?? []) })) : GREETING),
-    [profile, seeds, drafts],
+    () => (profile ? (seeds ?? []).map((s) => ({ id: s.id, stage: stageOf(s, drafts ?? [], mode) })) : GREETING),
+    [profile, seeds, drafts, mode],
   )
   return (
-    <Meadow plants={plants} ready={!profile || isError || (!!seeds && !!drafts)} open={OPEN.test(pathname)}>
+    <Meadow plants={plants} ready={!profile || isError || (!!seeds && !!drafts)} open={OPEN.test(pathname)} lush={mode === 'esteem'}>
       <Outlet />
     </Meadow>
   )

@@ -1,17 +1,19 @@
 import { Navigate, NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { useCopy } from '@/lib/copy'
 import { cn } from '@/lib/utils'
 import { useAuth } from './auth'
 
-const NAV = [
+const nav = (pr: string) => [
   { to: '/', label: '今日' },
   { to: '/seeds', label: 'タネ' },
-  { to: '/pr', label: '自己PR' },
+  { to: '/pr', label: pr },
   { to: '/settings', label: '設定' },
 ]
 
 /** ログイン後の枠。スマホは親指で届く下タブ、PC は左メニュー */
 export function AppLayout() {
   const { profile } = useAuth()
+  const copy = useCopy()
   if (!profile) return <Navigate to="/login" replace />
   return (
     <div className="min-h-dvh md:pl-56">
@@ -21,7 +23,7 @@ export function AppLayout() {
       >
         <p className="mb-8 hidden px-3 font-note text-2xl font-semibold md:block">タネノート</p>
         <ul className="flex md:flex-col md:gap-1">
-          {NAV.map(({ to, label }) => (
+          {nav(copy.prNav).map(({ to, label }) => (
             <li key={to} className="flex-1">
               <NavLink
                 to={to}

@@ -13,6 +13,7 @@ import { BETA, canUsePaid, PASS_MONTHS, PASS_PRICE } from '@/features/account/pa
 import { track } from '@/lib/analytics'
 import { copyText } from '@/lib/copyText'
 import { journalToday } from '@/lib/date'
+import { useMode } from '@/lib/mode'
 import type { Seed } from '@/types'
 import { requestText, seedToMarkdown, toMarkdown, type Purpose } from './markdown'
 
@@ -67,7 +68,9 @@ function Locked({ seeds }: { seeds: Seed[] }) {
 
 function ExportForm({ seeds }: { seeds: Seed[] }) {
   const [requirements, setRequirements] = useState('')
-  const [purpose, setPurpose] = useState<Purpose>('match')
+  // 就活の使いみちは、就活モードのときだけ最初に出す
+  const purposes = useMode() === 'job' ? PURPOSES : [...PURPOSES].reverse()
+  const [purpose, setPurpose] = useState<Purpose>(purposes[0].id)
   const text = toMarkdown(seeds, purpose, requirements)
   const request = requestText(purpose, requirements)
 
@@ -102,7 +105,7 @@ function ExportForm({ seeds }: { seeds: Seed[] }) {
           onValueChange={(v) => v && setPurpose(v as Purpose)}
           className="flex-wrap"
         >
-          {PURPOSES.map(({ id, label }) => <ChipItem key={id} value={id}>{label}</ChipItem>)}
+          {purposes.map(({ id, label }) => <ChipItem key={id} value={id}>{label}</ChipItem>)}
         </ToggleGroup>
       </div>
       {purpose === 'match' && <div className="grid gap-2">

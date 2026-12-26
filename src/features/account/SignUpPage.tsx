@@ -4,6 +4,8 @@ import { useAuth } from '@/app/auth'
 import { OwnWords } from '@/components/OwnWords'
 import { Plant } from '@/components/Plant'
 import { Button } from '@/components/ui/button'
+import { useCopy } from '@/lib/copy'
+import { useMode, type Mode } from '@/lib/mode'
 import type { Stage } from '@/lib/stage'
 import { AuthForm } from './AuthForm'
 import { BETA } from './pass'
@@ -11,7 +13,9 @@ import { BETA } from './pass'
 /** サンプルデータの朝ランのタネ。答えと自己PRで同じ文を使い、言葉が書き換わらないことを見せる */
 const ANSWER = '雨の日は部屋で筋トレに変えて、何もしない日を作らなかった'
 
-const EXAMPLE: { stage: Stage; when: string; content: ReactNode }[] = [
+interface Step { stage: Stage; when: string; content: ReactNode }
+
+const JOB_STEPS: Step[] = [
   { stage: 'seed', when: 'ある夜のメモ', content: <p className="font-note text-lg font-semibold">朝ラン、30日目、雨の日は筋トレ</p> },
   {
     stage: 'sprout',
@@ -34,8 +38,21 @@ const EXAMPLE: { stage: Stage; when: string; content: ReactNode }[] = [
   },
 ]
 
+const ESTEEM_STEPS: Step[] = [
+  { stage: 'seed', when: '夜、アプリを開く', content: <p className="text-balance [word-break:auto-phrase]">今日、小さくてもできたことは何ですか？</p> },
+  { stage: 'flower', when: '1分後', content: <p className="font-note text-lg font-semibold">洗たくだけは、した</p> },
+  { stage: 'flower', when: 'ひと月後', content: <p>花畑に花が増え、書いた言葉をそのまま読み返せます。自己PRの下書きにも使えます。</p> },
+]
+
+const EXAMPLE: Record<Mode, { heading: string; steps: Step[] }> = {
+  esteem: { heading: 'たとえば、なにもしてないと思った日', steps: ESTEEM_STEPS },
+  job: { heading: 'たとえば、朝のランニング', steps: JOB_STEPS },
+}
+
 export function SignUpPage() {
   const { profile, signUp } = useAuth()
+  const copy = useCopy()
+  const example = EXAMPLE[useMode()]
   if (profile) return <Navigate to="/" replace />
   return (
     <main className="mx-auto grid min-h-dvh w-full max-w-md content-center gap-8 px-5 pt-8 pb-[calc(2rem+env(safe-area-inset-bottom))] md:max-w-4xl md:grid-cols-2 md:items-center md:gap-16">
@@ -45,11 +62,11 @@ export function SignUpPage() {
           <span className="inline-block">何もしてない日なんて、</span>
           <span className="inline-block">なかった。</span>
         </h1>
-        <p className="mt-3">1日1問、1分。小さな経験が、自分の言葉のまま自己PRになる。</p>
-        <h2 className="mt-6 border-b border-print pb-1 text-sm font-bold">たとえば、朝のランニング</h2>
+        <p className="mt-3 text-balance [word-break:auto-phrase]">{copy.signUpLead}</p>
+        <h2 className="mt-6 border-b border-print pb-1 text-sm font-bold">{example.heading}</h2>
         <ol>
-          {EXAMPLE.map(({ stage, when, content }) => (
-            <li key={stage} className="flex items-start gap-4 border-b py-4">
+          {example.steps.map(({ stage, when, content }) => (
+            <li key={when} className="flex items-start gap-4 border-b py-4">
               <Plant stage={stage} className="size-12 shrink-0" />
               <div className="min-w-0">
                 <h3 className="mb-1 text-sm text-muted-foreground">{when}</h3>

@@ -1,6 +1,6 @@
 import type { Season } from '@/lib/scene'
 import { alpha, blend, clamp, glow, lerp, makeCanvas, random, TAU } from './draw'
-import { PALETTE } from './palette'
+import type { SeasonTheme } from './themes'
 
 export interface View {
   w: number
@@ -18,11 +18,10 @@ export const moonAt = ({ w, ground, portrait }: View): [number, number] => [
 ]
 
 /** 雲と星を除いた空と丘。季節と昼夜ごとに1度だけ描く */
-export function paintSky(view: View, season: Season, night: 0 | 1, noise: Float32Array) {
+export function paintSky(view: View, t: SeasonTheme, season: Season, night: 0 | 1, noise: Float32Array) {
   const { w, h, ground, u } = view
   const R = random(90 + season * 2 + night)
   const [canvas, g] = makeCanvas(w, h, true)
-  const t = PALETTE[season]
   const f = g.createLinearGradient(0, 0, 0, ground * 0.9)
   t.sky[night].forEach((c, i) => f.addColorStop([0, 0.36, 0.7, 1][i], c))
   g.fillStyle = f
@@ -50,14 +49,14 @@ export function paintSky(view: View, season: Season, night: 0 | 1, noise: Float3
     }
     g.save()
     g.translate(w * 0.35, ground * 0.34)
-    if (season === 1) {
+    if (t.nightSky === 'milkyway') {
       // 天の川
       g.rotate(-0.6)
       for (let i = 0; i < 900; i++) {
         g.fillStyle = `rgba(210,235,255,${0.08 + R() * 0.2})`
         g.fillRect((R() - 0.5) * w * 1.7, (R() + R() + R() - 1.5) * ground * 0.15, 1 + R() * 2, 1)
       }
-    } else if (season === 3) {
+    } else if (t.nightSky === 'aurora') {
       // オーロラ
       g.rotate(-0.22)
       const tall = ground * 0.22
@@ -110,11 +109,11 @@ export const CLOUDS = [
   [0.56, 0.63, 0.7],
 ]
 
-export function paintCloud(view: View, i: number, season: Season, night: 0 | 1) {
+export function paintCloud(view: View, t: SeasonTheme, i: number, season: Season, night: 0 | 1) {
   const R = random(300 + i * 7)
   const w = [210, 250, 130, 170, 110][i] * view.u * (view.portrait ? 0.85 : 1.15)
   const h = w * 0.72
-  const [lit, shade] = PALETTE[season].cloud[night]
+  const [lit, shade] = t.cloud[night]
   const tall = season === 1 && i < 2 ? 1.35 : 1
   const puffs: [number, number, number][] = []
   for (let k = 0; k < 3 + (i % 2); k++) {

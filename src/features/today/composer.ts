@@ -1,5 +1,6 @@
 import type { DailyQuestion, Reflection } from '@/ai/writer'
 import { readJson, STORAGE_KEYS, writeJson } from '@/lib/storage'
+import type { Mode } from '@/lib/mode'
 import type { Aspect } from '@/types'
 
 /** 書きかけ。途中で寝てしまっても消えないように、入力のたびに保存する */
@@ -8,6 +9,8 @@ export interface AnswerDraft {
   date: string
   question: DailyQuestion
   body: string
+  /** 質問を出したときのモード。切り替えを入れる前の書きかけにはなく、就活の質問だった */
+  mode?: Mode
   /** 「別の質問にする」で飛ばしたタネ */
   skipped: string[]
 }

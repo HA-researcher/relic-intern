@@ -6,10 +6,10 @@ import { aiWriter } from '..'
 const { seeds } = createSampleData('u', '2026-05-10')
 
 test('今日の1問は、まだ埋まっていない STAR を聞く', async () => {
-  const q = await aiWriter.nextQuestion(seeds, '2026-05-10')
+  const q = await aiWriter.nextQuestion(seeds, '2026-05-10', 'job')
   const seed = seeds.find((s) => s.id === q.seed_id)!
   expect(missingStars(seed)).toContain(q.star)
-  expect((await aiWriter.nextQuestion([], '2026-05-10')).seed_id).toBeNull()
+  expect((await aiWriter.nextQuestion([], '2026-05-10', 'job')).seed_id).toBeNull()
 })
 
 test('自己PRは、本人の言葉を原文のまま引用する', async () => {

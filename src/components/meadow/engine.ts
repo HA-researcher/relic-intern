@@ -22,8 +22,8 @@ import {
 import { gather, textDots, turn } from './grains'
 import { layOut, type FieldFlower, type Layout } from './layout'
 import { makeLightLayers, shine, type LightLayers } from './light'
-import { FALLING, kindOf, LIGHT, PALETTE, type FlowerType, type Kind } from './palette'
 import { CLOUDS, paintCloud, paintSky, type View } from './sky'
+import { kindOf, type FlowerType, type GrassFlower, type Kind, type MeadowTheme, type SeasonTheme } from './themes'
 
 export interface PlantInput {
   id: string
@@ -34,6 +34,9 @@ export interface Scene {
   night: boolean
   /** ちょうちょと蛍。苦手な人がいるので、初期値はオフ */
   bugs: boolean
+  /** 花が咲く演出を強め、前に咲いた花も奥に残す */
+  lush: boolean
+  theme: MeadowTheme
 }
 
 interface Plant {
@@ -49,6 +52,13 @@ interface Plant {
   waitUntil: number
   nod: number
   tip: [number, number]
+  /** 咲いてからの秒数。光の輪を広げる */
+  bloomed: number
+}
+/** 植える場所が足りなくなり、奥へ移った花。x、h、r は、画面の大きさに対する割合で持つ */
+interface PastFlower extends FieldFlower {
+  id: string
+  kind: Kind
 }
 interface Slot {
   x: number
@@ -56,6 +66,11 @@ interface Slot {
   lean: number
 }
 const GROW_SECONDS = 3.1
+/** 演出を強めるときは、芽、つぼみ、花と育つところをゆっくり見せる */
+const LUSH_GROW_SECONDS = 4.6
+const BLOOM_SECONDS = 3.2
+/** 奥に残す花の数の上限 */
+const PAST_LIMIT = 60
 const GATHER_SECONDS = 5.6
 const TURN_SECONDS = 4.4
 
@@ -80,14 +95,15 @@ const SLOTS: Slot[] = [
 const isFlower = (type: string): type is FlowerType => type !== 'sprig' && type !== 'spike' && type !== 'susuki'
 
 /** 低い解像度の canvas に、花畑を粒の絵として描く。React からは Meadow.tsx を通して使う */
-export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
+export function createMeadow(canvas: HTMLCanvasElement, still: boolean, first: Scene) {
   const out = canvas.getContext('2d')!
   let R = random(42)
   let view: View = { w: 0, h: 0, ground: 0, u: 1, portrait: true }
   let size = ''
-  let scene: Scene = { season: 0, night: true, bugs: false }
+  let scene = first
   let previous = scene
   let plants: Plant[] = []
+  let past: PastFlower[] = []
   let started = false
   let open = false
   let opened = false
@@ -109,14 +125,16 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
   let layers: LightLayers
 
   const n = (s: Scene): 0 | 1 => (s.night ? 1 : 0)
+  const colorsOf = (s: Scene) => s.theme.seasons[s.season]
+  const keyOf = (s: Scene) => `${s.theme.id}${s.season}${n(s)}`
   const cached = <T>(map: Map<string, T>, key: string, make: () => T) => {
     let v = map.get(key)
     if (v === undefined) map.set(key, (v = make()))
     return v
   }
-  const skyOf = (s: Scene) => cached(skies, `${s.season}${n(s)}`, () => paintSky(view, s.season, n(s), layout.noise))
+  const skyOf = (s: Scene) => cached(skies, keyOf(s), () => paintSky(view, colorsOf(s), s.season, n(s), layout.noise))
   const cloudOf = (i: number, s: Scene) =>
-    cached(sprites, `cloud${i}${s.season}${n(s)}`, () => paintCloud(view, i, s.season, n(s)))
+    cached(sprites, `cloud${i}${keyOf(s)}`, () => paintCloud(view, colorsOf(s), i, s.season, n(s)))
   const flowerOf = (type: FlowerType, r: number, c: string, tip: string, variant: number) =>
     cached(sprites, [type, r.toFixed(1), c, tip, variant].join(), () => {
       const [k, g] = makeCanvas(r * 2.9, r * 2.9)
@@ -171,12 +189,12 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
     g.stroke()
   }
 
-  function fieldFlower(g: G, m: FieldFlower, s: Scene, far: boolean) {
+  function fieldFlower(g: G, m: FieldFlower, s: Scene, far: boolean, own?: Kind) {
     const { u } = view
-    const t = PALETTE[s.season]
+    const t = colorsOf(s)
     const G4 = t.grass[n(s)]
-    const l = LIGHT[s.season][n(s)]
-    const [type, c0, tip0 = c0] = t.field[m.pick]
+    const l = t.light[n(s)]
+    const [type, c0, tip0 = c0]: GrassFlower = own ? [own.type, own.color, own.tip] : t.field[m.pick]
     // 遠くの花は、その場の光に染めてから空の色へかすませる
     const tone = (c: string) => (far ? blend(blend(multiply(c, l.top), l.air, l.airAlpha), t.sky[n(s)][3], 0.22) : c)
     const c = tone(c0)
@@ -242,7 +260,7 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
   const heightOf = (p: Plant) => p.slot.height * view.ground * (view.portrait ? 1 : 1.25)
   function ownPlant(g: G, p: Plant, s: Scene) {
     const { u, w } = view
-    const G4 = PALETTE[s.season].grass[n(s)]
+    const G4 = colorsOf(s).grass[n(s)]
     const x = p.slot.x * w
     const radius = p.kind.radius * u * scaleOf()
     const variant = Math.round(p.slot.x * 10)
@@ -269,7 +287,7 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
   }
 
   function far(g: G, s: Scene) {
-    const t = PALETTE[s.season]
+    const t = colorsOf(s)
     const G4 = t.grass[n(s)]
     g.globalAlpha = 1
     g.drawImage(skyOf(s).canvas, 0, 0)
@@ -302,7 +320,7 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
 
   function soil(g: G, s: Scene) {
     const { w, h, ground, u } = view
-    const t = PALETTE[s.season]
+    const t = colorsOf(s)
     const [top, deep] = t.soil[n(s)]
     const line = () => {
       g.beginPath()
@@ -343,8 +361,8 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
     }
     // 地表。冬は雪が積もる
     line()
-    g.strokeStyle = s.season === 3 ? t.grass[n(s)][0] : blend(t.grass[n(s)][2], top, 0.35)
-    g.lineWidth = (s.season === 3 ? 5 : 2.2) * u
+    g.strokeStyle = t.snowy ? t.grass[n(s)][0] : blend(t.grass[n(s)][2], top, 0.35)
+    g.lineWidth = (t.snowy ? 5 : 2.2) * u
     g.stroke()
   }
 
@@ -368,11 +386,11 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
 
   function draw(g: G, s: Scene) {
     const { w, h, u } = view
-    const t = PALETTE[s.season]
+    const t = colorsOf(s)
     const G4 = t.grass[n(s)]
-    const l = LIGHT[s.season][n(s)]
+    const l = t.light[n(s)]
     // 遠くは動きが小さいので、3コマに1度だけ描き直す
-    const f = cached(farLayers, `${s.season}${n(s)}`, () => {
+    const f = cached(farLayers, keyOf(s), () => {
       const [c, q] = makeCanvas(w, h)
       return { canvas: c, g: q, at: -9 }
     })
@@ -386,34 +404,41 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
     veil(g, 0.92, G4[2], 0.6)
     if (s.night)
       for (const p of plants) {
-        const a = 0.1 * clamp(p.growth - 2)
+        const a = (s.lush ? 0.17 : 0.1) * clamp(p.growth - 2)
         if (a > 0) glow(g, ...p.tip, p.kind.radius * u * 1.8, blend(p.kind.color, l.top, 0.5), a, 0.5)
       }
+
+    // 咲いた瞬間に、花から光の輪が広がる
+    for (const p of plants) {
+      const e = p.bloomed / BLOOM_SECONDS
+      if (e < 1) glow(g, ...p.tip, (20 + 90 * smooth(e)) * u, blend(p.kind.color, '#fff3c0', 0.6), 0.75 * (1 - e), 0.45)
+    }
 
     const plantLayer = layers.lit[1]
     plantLayer.clearRect(0, 0, w, h)
     plantLayer.lineCap = 'round'
     layout.field.slice(layout.field.length >> 1).forEach((m) => fieldFlower(plantLayer, m, s, false))
+    if (s.lush) past.forEach((m) => fieldFlower(plantLayer, { ...m, x: m.x * w, h: m.h * view.ground, r: m.r * u }, s, false, m.kind))
     // 芽は小さいので、手前の草に隠れないよう最後に描く
     const [small, tall] = [plants.filter((p) => p.growth < 1.5), plants.filter((p) => p.growth >= 1.5)]
     tall.forEach((p) => ownPlant(plantLayer, p, s))
-    shine(g, layers, view, s.season, n(s))
+    shine(g, layers, view, t, n(s))
     veil(g, 0.88, G4[2], 0.35)
     grass(g, 2, 1.5, G4[2])
     if (small.some((p) => p.growth > 0)) {
       plantLayer.clearRect(0, 0, w, h)
       small.forEach((p) => ownPlant(plantLayer, p, s))
       for (const p of small) glow(g, p.tip[0], p.tip[1], 26 * u, '#fff3c0', 0.5 * clamp(p.growth), 0.4)
-      shine(g, layers, view, s.season, n(s), 0.45)
+      shine(g, layers, view, t, n(s), 0.45)
     }
     small.forEach((p) => p.growth <= 0 && (p.tip = [p.slot.x * w, view.ground + 14 * u]))
 
     g.globalAlpha = 0.8
     for (const b of layout.blurred) {
-      const [type, c, tip = c] = t.field[[0, 2, s.season === 2 ? 0 : 1][b.pick]]
+      const [type, c, tip = c] = t.field[t.front[b.pick]]
       if (!isFlower(type)) continue
       const tone = (v: string) => blend(multiply(v, l.top), l.air, l.airAlpha)
-      const sprite = cached(sprites, ['blur', type, c, b.r | 0, b.variant, n(s)].join(), () => {
+      const sprite = cached(sprites, ['blur', keyOf(s), type, c, b.r | 0, b.variant].join(), () => {
         const sharp = flowerOf(type, b.r, tone(c), tone(tip), b.variant)
         const [tiny, q] = makeCanvas(sharp.width / (6 * u), sharp.height / (6 * u))
         q.imageSmoothingQuality = 'high'
@@ -434,7 +459,7 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
   /* 舞うもの */
 
   let motes: { x: number; y: number; r: number; v: number; phase: number }[] = []
-  let falls: { x: number; y: number; k: number; phase: number; color: string; season: Season }[] = []
+  let falls: { x: number; y: number; k: number; phase: number; color: string; motion: SeasonTheme['falling']['motion'] }[] = []
   let flies: { x: number; y: number; color: string }[] = []
   let sparks: { x: number; y: number; vx: number; vy: number; g: number; t: number; color: string; r: number }[] = []
   let words: { x: number; y: number; t: number; delay: number; dx: number; dy: number; id: string }[] = []
@@ -449,7 +474,7 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
       v: 0.4 + R(),
       phase: R() * TAU,
     }))
-    falls = Array.from({ length: 90 }, () => ({ x: 0, y: Infinity, k: 0, phase: 0, color: '#ffffff', season: 0 }))
+    falls = Array.from({ length: 90 }, () => ({ x: 0, y: Infinity, k: 0, phase: 0, color: '#ffffff', motion: 'petal' }))
     flies = ['#ffffff', '#ffd45e', '#9cc4ff'].map((color, i) => ({ x: w * (0.3 + i * 0.2), y: ground * 0.7, color }))
     sparks = []
     words = []
@@ -475,7 +500,8 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
   function drift(g: G, dt: number) {
     const { w, ground, u } = view
     const { season, night, bugs } = scene
-    const tint = blend(LIGHT[season][n(scene)].top, '#ffffff', night ? 0.3 : 0.5)
+    const { light, falling } = colorsOf(scene)
+    const tint = blend(light[n(scene)].top, '#ffffff', night ? 0.3 : 0.5)
     const disc = (x: number, y: number, r: number, color: string) => {
       g.fillStyle = color
       g.beginPath()
@@ -495,21 +521,21 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
     }
     falls.forEach((f, i) => {
       if (f.y > ground || f.x > w + 40 * u) {
-        if (i >= FALLING[season].count || R() > 0.03) return
+        if (i >= falling.count || R() > 0.03) return
         Object.assign(f, {
           x: R() * w * 1.2 - w * 0.3,
           y: -6,
           k: R(),
           phase: R() * TAU,
-          color: multiply(pick(FALLING[season].colors), tint),
-          season,
+          color: multiply(pick(falling.colors), tint),
+          motion: falling.motion,
         })
       }
-      f.y += (f.season === 3 ? 20 : 15) * (0.5 + f.k) * dt * u * (1 - gust * 0.6)
+      f.y += (f.motion === 'snow' ? 20 : 15) * (0.5 + f.k) * dt * u * (1 - gust * 0.6)
       f.x += (9 + Math.sin(time * 1.1 + f.phase) * 13 + gust * 170) * (0.5 + f.k) * dt * u
       const r = (1.2 + f.k * 2) * u
-      if (f.season === 3) return disc(f.x, f.y, r * 0.6, f.color)
-      if (f.season === 1) {
+      if (f.motion === 'snow') return disc(f.x, f.y, r * 0.6, f.color)
+      if (f.motion === 'fluff') {
         for (const [q, a] of [
           [3, 0.22],
           [1.9, 0.4],
@@ -586,14 +612,22 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
     pointer.push *= Math.exp(-dt * 3.2)
     for (const p of plants) {
       p.nod = Math.max(0, p.nod - dt * 0.7)
+      p.bloomed += dt
       if (p.since === null || time < p.waitUntil) continue
       if (p.since === 0) burst(...p.tip, 50, 40, ['#fff0b0', '#ffffff'], -6)
       p.since += dt
-      const e = clamp(p.since / GROW_SECONDS)
-      p.growth = lerp(p.from, p.target, 1 - (1 - e) ** 3)
+      const e = clamp(p.since / (scene.lush ? LUSH_GROW_SECONDS : GROW_SECONDS))
+      p.growth = lerp(p.from, p.target, scene.lush ? smooth(e) : 1 - (1 - e) ** 3)
       if (e < 1) continue
       p.since = null
-      if (p.target === 3) burst(...p.tip, 60, 52, [p.kind.color, p.kind.tip, '#ffffff', '#fff0b0'], 12)
+      if (p.target !== 3) continue
+      burst(...p.tip, 60, 52, [p.kind.color, p.kind.tip, '#ffffff', '#fff0b0'], 12)
+      if (!scene.lush) continue
+      // 光の輪と、ゆっくり昇る粒を足し、花畑全体を風で揺らす
+      p.bloomed = 0
+      p.nod = 1
+      gust = Math.max(gust, 0.4)
+      burst(...p.tip, 70, 30, ['#fff0b0', '#ffffff', p.kind.tip], -10)
     }
     render()
     if (gathered > 3) drift(out, dt)
@@ -603,7 +637,7 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
     draw(now[1], scene)
     const read = (g: G) => new Uint32Array(g.getImageData(0, 0, w, h).data.buffer)
     if (gathered < GATHER_SECONDS) {
-      gather(new Uint32Array(image.data.buffer), read(now[1]), skyOf(scene).pixels, scene.night, view, layout, gathered)
+      gather(new Uint32Array(image.data.buffer), read(now[1]), skyOf(scene).pixels, scene.theme.paper[n(scene)], view, layout, gathered)
       out.putImageData(image, 0, 0)
     } else if (turned < TURN_SECONDS) {
       draw(before[1], previous)
@@ -678,11 +712,15 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
       wake()
     },
     setScene(next: Scene) {
-      const changed = next.season !== scene.season || next.night !== scene.night
+      const changed = keyOf(next) !== keyOf(scene)
       if (changed && started) {
         previous = scene
         turned = 0
         gust = Math.max(gust, 0.45)
+      }
+      if (next.theme !== scene.theme) {
+        for (const p of plants) p.kind = kindOf(p.id, next.theme)
+        for (const p of past) p.kind = kindOf(p.id, next.theme)
       }
       scene = next
       started = true
@@ -702,7 +740,7 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
           if (!old || !animate)
             return {
               id,
-              kind: kindOf(id),
+              kind: kindOf(id, scene.theme),
               slot: place,
               target,
               growth: animate ? 0 : target,
@@ -711,9 +749,30 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
               waitUntil: waits.get(id) ?? 0,
               nod: 0,
               tip: [place.x * view.w, view.ground],
+              bloomed: Infinity,
             }
           if (old.target !== target) Object.assign(old, { target, from: old.growth, since: 0 })
           return Object.assign(old, { slot: place })
+        })
+      past = list
+        .slice(slots)
+        .filter((p) => p.stage === 'flower')
+        .slice(0, PAST_LIMIT)
+        .map(({ id }) => {
+          // id から場所を決め、花が増えても前の花が動かないようにする
+          const r = random([...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7))
+          return {
+            id,
+            kind: kindOf(id, scene.theme),
+            x: r(),
+            h: 0.14 + 0.16 * r(),
+            k: r(),
+            lean: (r() - 0.5) * 0.3,
+            pick: 0,
+            r: 6 + 4 * r(),
+            variant: (r() * 4) | 0,
+            side: r() > 0.5 ? 1 : -1,
+          }
         })
       // 奥（背の高いもの）から描いて、手前を重ねる
       plants.sort((a, b) => b.slot.height - a.slot.height)

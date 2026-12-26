@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label'
 import { ToggleGroup } from '@/components/ui/toggle-group'
 import { useCreateSeed } from '@/data/hooks'
 import { track } from '@/lib/analytics'
+import { useCopy } from '@/lib/copy'
 import { formatDate, journalToday } from '@/lib/date'
 import { ASPECTS, type Aspect } from '@/types'
 import { hasMemoDraft, readComposer, saveComposer, type MemoDraft } from './composer'
@@ -18,6 +19,7 @@ import { mergeWords, splitWords } from './words'
 export function MemoPage() {
   const navigate = useNavigate()
   const createSeed = useCreateSeed()
+  const copy = useCopy()
   const today = journalToday()
   const [draft, setDraft] = useState<MemoDraft>(() => {
     const saved = readComposer().memo
@@ -93,7 +95,7 @@ export function MemoPage() {
           id="memo-input"
           rows={1}
           className="min-h-10 font-note text-lg font-semibold"
-          placeholder="カフェバイト、新人に教えた"
+          placeholder={copy.memoPlaceholder}
           aria-describedby={noWords ? 'memo-hint memo-error' : 'memo-hint'}
           aria-invalid={noWords}
           value={draft.input}

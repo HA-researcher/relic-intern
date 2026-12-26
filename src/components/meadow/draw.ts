@@ -1,4 +1,4 @@
-import type { FlowerType, Kind } from './palette'
+import type { FlowerType, Kind } from './themes'
 
 export type G = CanvasRenderingContext2D
 export const TAU = Math.PI * 2

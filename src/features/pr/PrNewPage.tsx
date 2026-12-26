@@ -12,6 +12,7 @@ import { ToggleGroup } from '@/components/ui/toggle-group'
 import { useCreatePrDraft, usePrDrafts, useSeeds } from '@/data/hooks'
 import { track } from '@/lib/analytics'
 import { formatDate } from '@/lib/date'
+import { useMode } from '@/lib/mode'
 import { missingStars, seedTitle, stageOf } from '@/lib/stage'
 import { countTags } from '@/lib/tags'
 import { cn, countChars } from '@/lib/utils'
@@ -183,6 +184,7 @@ function SeedOption({ seed, drafts, checked, main, disabled, onChange }: {
   disabled: boolean
   onChange: (checked: boolean) => void
 }) {
+  const mode = useMode()
   // 本人の言葉をそのまま見せる。回答がまだなければメモを出す
   const words = (seed.answers.find((a) => a.star === 'action') ?? seed.answers[0])?.body ?? seed.memos.join('、')
   return (
@@ -202,7 +204,7 @@ function SeedOption({ seed, drafts, checked, main, disabled, onChange }: {
             {main && <span className="ml-2 font-bold text-foreground">文章の中心</span>}
           </span>
         </span>
-        <Plant stage={stageOf(seed, drafts)} id={seed.id} />
+        <Plant stage={stageOf(seed, drafts, mode)} id={seed.id} />
       </label>
       <div className="pl-9"><StarGap seed={seed} /></div>
     </li>

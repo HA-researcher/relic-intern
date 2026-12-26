@@ -12,7 +12,9 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useCreateAnswer, useCreateSeed, useSeeds } from '@/data/hooks'
 import { track } from '@/lib/analytics'
+import { useCopy } from '@/lib/copy'
 import { formatDate, journalToday } from '@/lib/date'
+import { useMode } from '@/lib/mode'
 import { missingStars, seedTitle } from '@/lib/stage'
 import { STARS, type Seed } from '@/types'
 import { hasMemoDraft, readComposer, saveComposer, type AnswerDraft } from './composer'
@@ -70,6 +72,7 @@ function Ask({ seeds, today, saving, setSaving, onRest }: {
   onRest: () => void
 }) {
   const navigate = useNavigate()
+  const mode = useMode()
   const fly = useFlyWords()
   const field = useRef<HTMLTextAreaElement>(null)
   const createSeed = useCreateSeed()
@@ -77,11 +80,12 @@ function Ask({ seeds, today, saving, setSaving, onRest }: {
   const [draft, setDraft] = useState(() => readComposer().answer)
   const [switching, setSwitching] = useState(false)
 
-  // 前の日の書きかけは、文章があるときだけ引き継ぐ
-  const kept = draft && (draft.date === today || draft.body.trim()) && isOpen(draft.question, seeds) ? draft : null
+  // 前の日や、モードを切り替える前の書きかけは、文章があるときだけ引き継ぐ
+  const fresh = draft?.date === today && (draft.mode ?? 'job') === mode
+  const kept = draft && (fresh || draft.body.trim()) && isOpen(draft.question, seeds) ? draft : null
   const first = useQuery({
-    queryKey: ['daily-question', today, seeds.map((s) => s.id + missingStars(s).join()).join('|')],
-    queryFn: () => aiWriter.nextQuestion(seeds, today),
+    queryKey: ['daily-question', mode, today, seeds.map((s) => s.id + missingStars(s).join()).join('|')],
+    queryFn: () => aiWriter.nextQuestion(seeds, today, mode),
     enabled: !kept,
     staleTime: Infinity,
   })
@@ -92,15 +96,15 @@ function Ask({ seeds, today, saving, setSaving, onRest }: {
     setDraft(next)
     saveComposer({ answer: next })
   }
-  const current = (q: DailyQuestion): AnswerDraft => kept ?? { date: today, question: q, body, skipped: [] }
+  const current = (q: DailyQuestion): AnswerDraft => kept ?? { date: today, question: q, body, mode, skipped: [] }
 
   async function another(q: DailyQuestion) {
     setSwitching(true)
     try {
       // ひと回りしたら、最初のタネに戻る
       const skipped = q.seed_id ? [...current(q).skipped, q.seed_id] : []
-      const next = await aiWriter.nextQuestion(seeds.filter((s) => !skipped.includes(s.id)), today)
-      update({ ...current(q), question: next, skipped })
+      const next = await aiWriter.nextQuestion(seeds.filter((s) => !skipped.includes(s.id)), today, mode)
+      update({ ...current(q), question: next, mode, skipped })
     } catch {
       toast.error('質問を変えられませんでした。もう一度お試しください。')
     } finally {
@@ -143,7 +147,7 @@ function Ask({ seeds, today, saving, setSaving, onRest }: {
   }
 
   const source = seeds.find((s) => s.id === question.seed_id)
-  const hint = STARS.find((s) => s.id === question.star)?.hint
+  const hint = question.hint ?? STARS.find((s) => s.id === question.star)?.hint
   return (
     <>
       <h1 className="sr-only">今日の1問</h1>
@@ -199,11 +203,12 @@ function Resting({ count, onBack }: { count: number; onBack: () => void }) {
 }
 
 function Answered({ seeds, today }: { seeds: Seed[]; today: string }) {
+  const copy = useCopy()
   const answers = seeds.flatMap((seed) =>
     seed.answers.filter((a) => a.answered_on === today).map((answer) => ({ seed, answer })))
   return (
     <>
-      <h1 className="mt-5 text-xl font-bold">今日の1問は書きました</h1>
+      <h1 className="mt-5 text-xl font-bold">{copy.answered}</h1>
       <ul className="mt-4 divide-y">
         {answers.map(({ seed, answer }) => (
           <li key={answer.id}>

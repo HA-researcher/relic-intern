@@ -2,10 +2,12 @@ import { Link, Navigate } from 'react-router'
 import { useAuth } from '@/app/auth'
 import { BgmButton } from '@/components/BgmButton'
 import { Button } from '@/components/ui/button'
+import { useCopy } from '@/lib/copy'
 import { AuthForm } from './AuthForm'
 
 export function LoginPage() {
   const { profile, signIn } = useAuth()
+  const copy = useCopy()
   // ログインすると profile が入り、ここから今日の1問へ移る
   if (profile) return <Navigate to="/" replace />
   return (
@@ -15,7 +17,7 @@ export function LoginPage() {
           <h1 className="font-note text-4xl font-semibold">タネノート</h1>
           <BgmButton className="-mr-5" />
         </div>
-        <p className="mt-3">1日1問、1分。書いた言葉が、自己PRになる。</p>
+        <p className="mt-3 text-balance [word-break:auto-phrase]">{copy.tagline}</p>
       </header>
       <AuthForm mode="login" onSubmit={({ email, password }) => signIn(email, password)}>
         <Button asChild variant="ghost">

@@ -1,7 +1,6 @@
-import type { Season } from '@/lib/scene'
 import { alpha, blend, makeCanvas, type G } from './draw'
-import { LIGHT, PALETTE } from './palette'
 import { moonAt, type View } from './sky'
+import type { SeasonTheme } from './themes'
 
 /** lit に描いた植物を塗り直す。shape と edge は、そのための下書き */
 export const makeLightLayers = (w: number, h: number) => ({
@@ -12,10 +11,10 @@ export const makeLightLayers = (w: number, h: number) => ({
 export type LightLayers = ReturnType<typeof makeLightLayers>
 
 /** 植物の層をその場の光で塗り直して重ねる。上は空の光、根元は草の影、縁は月や太陽の光 */
-export function shine(g: G, { lit: L, shape: M, edge: E }: LightLayers, view: View, season: Season, night: 0 | 1, depth = 1) {
+export function shine(g: G, { lit: L, shape: M, edge: E }: LightLayers, view: View, t: SeasonTheme, night: 0 | 1, depth = 1) {
   const { w, h, ground, u, portrait } = view
-  const l = LIGHT[season][night]
-  const sky = PALETTE[season].sky[night]
+  const l = t.light[night]
+  const sky = t.sky[night]
   const [lx, ly] = night ? moonAt(view) : [w * 0.36, ground * 0.7]
   M[1].globalCompositeOperation = 'copy'
   M[1].drawImage(L[0], 0, 0)

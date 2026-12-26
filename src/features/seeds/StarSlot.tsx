@@ -6,11 +6,11 @@ import { Button } from '@/components/ui/button'
 import { useCreateAnswer, useUpdateAnswer } from '@/data/hooks'
 import { track } from '@/lib/analytics'
 import { journalToday } from '@/lib/date'
-import type { Answer, STARS } from '@/types'
+import type { Answer, Star } from '@/types'
 
 interface Props {
   seedId: string
-  star: (typeof STARS)[number]
+  star: { id: Star; label: string; hint: string }
   /** まだ答えていなければ undefined */
   answer?: Answer
 }

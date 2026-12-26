@@ -1,21 +1,61 @@
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { LoadError, Loading } from '@/components/LoadState'
 import { Plant } from '@/components/Plant'
+import { Segments } from '@/components/Segments'
 import { Button } from '@/components/ui/button'
-import { usePrDrafts } from '@/data/hooks'
+import { usePrDrafts, useSeeds } from '@/data/hooks'
 import { formatDate, toDateKey } from '@/lib/date'
+import { useMode } from '@/lib/mode'
 import { countChars } from '@/lib/utils'
 import { PR_KIND_LABEL, type PrDraft } from '@/types'
 import { joinSections } from './quotes'
+import { WordsList } from './WordsList'
 
+const VIEWS = [
+  { id: 'words', label: '言葉' },
+  { id: 'drafts', label: '自己PR' },
+] as const
+
+/** 就活モードでは下書きの一覧。自己肯定感モードでは言葉の記録を先に見せ、下書きは切り替えの先に置く */
 export function PrListPage() {
+  return useMode() === 'job' ? (
+    <>
+      <h1 className="text-2xl font-bold">自己PR</h1>
+      <Drafts />
+    </>
+  ) : <WordsPage />
+}
+
+function WordsPage() {
+  const { data: seeds, isError, refetch } = useSeeds()
+  const [params, setParams] = useSearchParams()
+  const view = params.get('view') === 'drafts' ? 'drafts' : 'words'
+  if (isError) return <LoadError onRetry={refetch} />
+  if (!seeds) return <Loading />
+  return (
+    <>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">言葉の記録</h1>
+        <Segments
+          label="表示の切り替え"
+          value={view}
+          options={VIEWS}
+          onChange={(v) => setParams(v === 'drafts' ? { view: v } : {}, { replace: true })}
+          itemClassName="h-11 px-4"
+        />
+      </div>
+      {view === 'drafts' ? <Drafts /> : <WordsList seeds={seeds} />}
+    </>
+  )
+}
+
+function Drafts() {
   const { data: drafts, isError, refetch } = usePrDrafts()
   if (isError) return <LoadError onRetry={refetch} />
   if (!drafts) return <Loading />
 
   return (
     <>
-      <h1 className="text-2xl font-bold">自己PR</h1>
       {drafts.length === 0 ? (
         <div className="mt-10 grid justify-items-center gap-3 text-center">
           <Plant stage="bud" className="size-20" />

@@ -1,7 +1,12 @@
+import type { Mode } from '@/lib/mode'
 import type { AnswerInput, PrConditions, PrSection, Seed } from '@/types'
 
 /** 今日の1問。seed_id が null なら、新しい経験についての質問 */
-export type DailyQuestion = Pick<AnswerInput, 'star' | 'question'> & { seed_id: string | null }
+export type DailyQuestion = Pick<AnswerInput, 'star' | 'question'> & {
+  seed_id: string | null
+  /** 入力欄に薄く出す、答え方の例。なければ STAR の説明を出す */
+  hint?: string
+}
 
 export interface Reflection {
   title: string
@@ -15,7 +20,8 @@ export interface Reflection {
  * attempt は作り直した回数（0始まり）。
  */
 export interface AiWriter {
-  nextQuestion(seeds: Seed[], today: string): Promise<DailyQuestion>
+  /** mode で質問の傾向が変わる */
+  nextQuestion(seeds: Seed[], today: string, mode: Mode): Promise<DailyQuestion>
   reflect(input: Pick<Seed, 'memos' | 'aspects' | 'answers'>, attempt: number): Promise<Reflection>
   writePr(seeds: Seed[], conditions: PrConditions, attempt: number): Promise<PrSection[]>
 }

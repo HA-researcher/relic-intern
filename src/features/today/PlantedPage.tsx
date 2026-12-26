@@ -1,17 +1,12 @@
 import { Link, useParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { usePrDrafts } from '@/data/hooks'
+import { useCopy } from '@/lib/copy'
 import { formatDate, journalToday } from '@/lib/date'
-import { missingStars, seedTitle, stageOf, type Stage } from '@/lib/stage'
+import { useMode } from '@/lib/mode'
+import { missingStars, seedTitle, stageOf } from '@/lib/stage'
 import type { PrDraft, Seed } from '@/types'
 import { Actions, PageStrip, Screen, WithSeed } from './parts'
-
-const NEXT: Record<Stage, (missing: number) => string> = {
-  seed: () => '明日からの1問に答えると、芽が出ます。',
-  sprout: (n) => `あと${n}つ答えると、つぼみになります。`,
-  bud: () => '自己PRに使える材料がそろいました。',
-  flower: () => 'この経験は、もう自己PRで花を咲かせています。',
-}
 
 export function PlantedPage() {
   const { id } = useParams()
@@ -20,20 +15,25 @@ export function PlantedPage() {
 }
 
 function Planted({ seed, seeds, drafts }: { seed: Seed; seeds: Seed[]; drafts: PrDraft[] }) {
-  const stage = stageOf(seed, drafts)
-  const isToday = seed.occurred_on === journalToday()
+  const mode = useMode()
+  const { title, next } = useCopy().planted({
+    stage: stageOf(seed, drafts, mode),
+    isToday: seed.occurred_on === journalToday(),
+    missing: missingStars(seed).length,
+    flowers: seeds.filter((s) => stageOf(s, drafts, mode) === 'flower').length,
+  })
   const words = [...seed.answers].sort((a, b) => b.created_at.localeCompare(a.created_at))[0]?.body
 
   return (
     <Screen meadow>
       <PageStrip left={formatDate(seed.occurred_on)} right={`貯まったタネ ${seeds.length}`} />
       <h1 className="mt-6 text-xl leading-relaxed font-bold md:text-2xl">
-        {isToday ? '今日の経験が、将来の自己PRのタネになりました' : 'この日の経験に、言葉がひとつ増えました'}
+        {title}
       </h1>
       <blockquote className="ruled mt-2 px-1 font-note text-xl font-semibold break-words whitespace-pre-wrap">
         {words ?? seedTitle(seed)}
       </blockquote>
-      <p className="mt-4 text-muted-foreground">{NEXT[stage](missingStars(seed).length)}</p>
+      <p className="mt-4 text-muted-foreground">{next}</p>
 
       <Actions>
         <Button asChild size="lg"><Link to="/">今日はここまで</Link></Button>

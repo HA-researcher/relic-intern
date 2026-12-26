@@ -1,19 +1,20 @@
+import { useScene } from '@/lib/scene'
 import { GROWTH, STAGE_LABEL, type Stage } from '@/lib/stage'
 import { cn } from '@/lib/utils'
 import { drawPlant, drawSeed, makeCanvas } from './meadow/draw'
-import { kindOf, KINDS, PALETTE, type Kind } from './meadow/palette'
+import { kindOf, themeOf, type Kind, type MeadowTheme } from './meadow/themes'
 
 const SIZE = 192
 const drawn = new Map<string, string>()
 
 /** 花畑と同じ描き方で、1本だけを土の断面に植えた絵 */
-function draw(stage: Stage, kind: Kind) {
-  const key = stage + KINDS.indexOf(kind)
+function draw(stage: Stage, kind: Kind, theme: MeadowTheme) {
+  const key = [theme.id, stage, theme.kinds.indexOf(kind)].join()
   let url = drawn.get(key)
   if (url) return url
   const [canvas, g] = makeCanvas(SIZE, SIZE)
   g.scale(SIZE / 48, SIZE / 48)
-  const [top, deep] = PALETTE[0].soil[0]
+  const [top, deep] = theme.seasons[0].soil[0]
   const y = 36
   drawPlant(g, {
     x: 24,
@@ -55,9 +56,10 @@ function draw(stage: Stage, kind: Kind) {
 
 /** タネの成長段階を表す挿絵。id を渡すと、花畑で咲いているのと同じ花になる */
 export function Plant({ stage, id, className }: { stage: Stage; id?: string; className?: string }) {
+  const theme = themeOf(useScene().theme)
   return (
     <img
-      src={draw(stage, id ? kindOf(id) : KINDS[0])}
+      src={draw(stage, id ? kindOf(id, theme) : theme.kinds[0], theme)}
       alt={STAGE_LABEL[stage]}
       draggable={false}
       className={cn('size-10 shrink-0', className)}

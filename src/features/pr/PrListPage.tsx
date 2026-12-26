@@ -4,23 +4,25 @@ import { Plant } from '@/components/Plant'
 import { Button } from '@/components/ui/button'
 import { usePrDrafts } from '@/data/hooks'
 import { formatDate, toDateKey } from '@/lib/date'
+import { MODE_COPY, useMode } from '@/lib/mode'
 import { countChars } from '@/lib/utils'
 import { PR_KIND_LABEL, type PrDraft } from '@/types'
 import { joinSections } from './quotes'
 
 export function PrListPage() {
   const { data: drafts, isError, refetch } = usePrDrafts()
+  const copy = MODE_COPY[useMode()]
   if (isError) return <LoadError onRetry={refetch} />
   if (!drafts) return <Loading />
 
   return (
     <>
-      <h1 className="text-2xl font-bold">自己PR</h1>
+      <h1 className="text-2xl font-bold">{copy.prTitle}</h1>
       {drafts.length === 0 ? (
         <div className="mt-10 grid justify-items-center gap-3 text-center">
           <Plant stage="bud" className="size-20" />
           <p className="font-bold">まだ下書きはありません</p>
-          <p className="text-muted-foreground">強みを1つ選ぶと、これまでのタネから下書きを作れます。</p>
+          <p className="text-muted-foreground">{copy.prEmpty}</p>
         </div>
       ) : (
         <ul className="mt-4 divide-y border-y">

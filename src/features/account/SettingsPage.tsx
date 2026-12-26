@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { useAuth } from '@/app/auth'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { SEASONS } from '@/components/meadow/palette'
+import { MODES, setMode, useMode, type Mode } from '@/lib/mode'
 import { Segments } from '@/components/Segments'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -16,6 +16,7 @@ import { setBgm, useBgm } from '@/lib/bgm'
 import { journalToday } from '@/lib/date'
 import { setScene, useScene, type Season } from '@/lib/scene'
 import { getTheme, setTheme, type Theme } from '@/lib/theme'
+import { SEASON_THEMES } from '@/lib/visualThemes'
 import { ignoreComposingEnter } from './ignoreComposingEnter'
 import { BETA, formatPassUntil, isPassActive } from './pass'
 
@@ -71,6 +72,24 @@ const THEMES: { id: Theme; label: string }[] = [
   { id: 'light', label: '昼' },
 ]
 
+function ModeSection() {
+  const mode = useMode()
+  return (
+    <Section title="使い方のモード">
+      <Segments
+        label="使い方のモード"
+        value={mode}
+        options={MODES.map(({ id, label }) => ({ id, label }))}
+        onChange={(v) => setMode(v as Mode)}
+        {...WIDE}
+      />
+      <p className="text-sm text-muted-foreground">
+        {MODES.find((m) => m.id === mode)?.description}。記録はどちらのモードでも共通です。
+      </p>
+    </Section>
+  )
+}
+
 function ThemeSection() {
   const [theme, setCurrent] = useState(getTheme)
   const change = (next: Theme) => {
@@ -86,7 +105,7 @@ function ThemeSection() {
 
 const SEASON_OPTIONS = [
   { id: 'now', label: '今の季節', className: 'flex-[2]' },
-  ...SEASONS.map((label, i) => ({ id: String(i), label })),
+  ...SEASON_THEMES.map((t) => ({ id: String(t.season), label: t.label })),
 ]
 
 function SceneSection() {
@@ -196,6 +215,7 @@ export function SettingsPage() {
     <div className="divide-y">
       <h1 className="pb-4 text-2xl font-bold">設定</h1>
       <ProfileSection />
+      <ModeSection />
       <ThemeSection />
       <SceneSection />
       <BgmSection />

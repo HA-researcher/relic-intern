@@ -104,8 +104,14 @@ export const localRepository: Repository = {
   },
 }
 
+/** データを入れ替えるときは、書きかけの入力も一緒に消す */
+function replaceAll(db: Db) {
+  writeJson(STORAGE_KEYS.db, db)
+  localStorage.removeItem(STORAGE_KEYS.composer)
+}
+
 /** デモ用: 設定画面から呼ぶ */
 export const demoData = {
-  restoreSamples: () => writeJson(STORAGE_KEYS.db, createSampleData(DEMO_USER_ID, journalToday())),
-  clearAll: () => writeJson(STORAGE_KEYS.db, { seeds: [], prDrafts: [] } satisfies Db),
+  restoreSamples: () => replaceAll(createSampleData(DEMO_USER_ID, journalToday())),
+  clearAll: () => replaceAll({ seeds: [], prDrafts: [] }),
 }

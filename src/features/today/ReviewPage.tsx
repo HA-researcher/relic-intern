@@ -1,14 +1,14 @@
-import { RefreshCw } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { aiWriter } from '@/ai'
+import { ChipItem } from '@/components/ChipItem'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { ToggleGroup } from '@/components/ui/toggle-group'
 import { useUpdateSeed } from '@/data/hooks'
 import { formatDate } from '@/lib/date'
 import { seedTitle } from '@/lib/stage'
@@ -112,7 +112,7 @@ function Review({ seed }: { seed: Seed }) {
     return (
       <Screen>
         {header}
-        <div role="alert" className="mt-6 rounded-2xl bg-card p-5">
+        <div role="alert" className="mt-6 border border-print p-5">
           <p className="font-bold">文章を作れませんでした</p>
           <p className="mt-1 text-muted-foreground">メモは保存してあるので、消えていません。</p>
         </div>
@@ -143,7 +143,7 @@ function Review({ seed }: { seed: Seed }) {
       {header}
       <p className="mt-2 text-muted-foreground">違うところは、自分の言葉に直してください。</p>
       {failed && (
-        <p role="alert" className="mt-4 rounded-2xl bg-card p-4 text-sm text-destructive">
+        <p role="alert" className="mt-4 border border-print p-4 text-sm text-destructive">
           作り直せませんでした。前の文章はそのまま残っています。
         </p>
       )}
@@ -151,7 +151,7 @@ function Review({ seed }: { seed: Seed }) {
       <Label htmlFor="review-title" className="mt-6 text-base">タイトル</Label>
       <Input
         id="review-title"
-        className="mt-2 bg-card font-note"
+        className="mt-1 font-note text-lg font-semibold"
         value={draft.title}
         disabled={saving}
         aria-invalid={noTitle}
@@ -163,7 +163,7 @@ function Review({ seed }: { seed: Seed }) {
       <Label htmlFor="review-body" className="mt-6 text-base">ふり返り</Label>
       <Textarea
         id="review-body"
-        className="mt-2 min-h-48 bg-card p-4 font-note leading-loose"
+        className="ruled mt-1 min-h-50 rounded-none border-0 px-1 py-0 font-note text-lg"
         value={draft.body}
         disabled={saving}
         aria-invalid={noBody}
@@ -171,15 +171,13 @@ function Review({ seed }: { seed: Seed }) {
         onChange={(e) => update({ ...draft, body: e.target.value })}
       />
       {noBody && <p id="body-error" role="alert" className="mt-2 text-sm text-destructive">ふり返りを書いてください。</p>}
-      <Button variant="ghost" className="mt-2 self-start" disabled={saving} onClick={() => generate(draft.attempt + 1)}>
-        <RefreshCw aria-hidden />
+      <Button variant="ghost" className="mt-1 -ml-5 self-start" disabled={saving} onClick={() => generate(draft.attempt + 1)}>
         作り直す
       </Button>
 
       <SourceWords seed={seed} />
 
-      <h2 id="tags" className="mt-8 font-bold">この経験で見える強み</h2>
-      <p className="mt-1 text-sm text-muted-foreground">自己PRを作るとき、この強みから探せます。</p>
+      <h2 id="tags" className="mt-8 font-bold">あてはまる強みに○</h2>
       <ToggleGroup
         type="multiple"
         variant="outline"
@@ -191,13 +189,12 @@ function Review({ seed }: { seed: Seed }) {
         onValueChange={(tags) => update({ ...draft, tags })}
       >
         {tagOptions.map((tag) => (
-          <ToggleGroupItem
+          <ChipItem
             key={tag}
             value={tag}
-            className="h-11 rounded-full px-4 shadow-none data-[state=on]:border-foreground data-[state=on]:bg-secondary data-[state=on]:font-bold data-[state=on]:text-secondary-foreground"
           >
             {tag}
-          </ToggleGroupItem>
+          </ChipItem>
         ))}
       </ToggleGroup>
 
@@ -215,9 +212,9 @@ function SourceWords({ seed }: { seed: Seed }) {
   return (
     <section aria-labelledby="source" className="mt-6">
       <h2 id="source" className="text-sm font-bold text-muted-foreground">あなたが書いた言葉</h2>
-      <p className="mt-2 rounded-xl bg-accent px-4 py-2 font-note break-words">{seed.memos.join('、')}</p>
+      <p className="mt-2 border-l-2 border-print pl-3 font-note font-semibold break-words">{seed.memos.join('、')}</p>
       {seed.answers.map((a) => (
-        <p key={a.id} className="mt-2 rounded-xl bg-accent px-4 py-2 font-note break-words whitespace-pre-wrap">{a.body}</p>
+        <p key={a.id} className="mt-2 border-l-2 border-print pl-3 font-note font-semibold break-words whitespace-pre-wrap">{a.body}</p>
       ))}
     </section>
   )

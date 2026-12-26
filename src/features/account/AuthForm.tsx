@@ -48,8 +48,8 @@ export function AuthForm({
           autoComplete={signingUp ? 'new-password' : 'current-password'}
         />
       </div>
-      <p className="rounded-xl bg-muted px-4 py-3 text-sm text-muted-foreground">
-        これはデモ版です。空欄のまま進めます。入力した内容が外部に送られることはなく、パスワードは保存しません。
+      <p className="text-sm leading-relaxed text-muted-foreground">
+        デモ版です。空欄のまま進めます。パスワードは保存しません。
       </p>
       <Button type="submit" size="lg">
         {signingUp ? '登録してはじめる' : 'ログイン'}

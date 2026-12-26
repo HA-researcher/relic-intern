@@ -10,10 +10,10 @@ export function LoginPage() {
   if (profile) return <Navigate to="/" replace />
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-end gap-8 px-5 pt-10 pb-[calc(2rem+env(safe-area-inset-bottom))] md:justify-center">
-      <Landscape stages={['flower', 'sprout', 'bud', 'seed', 'sprout']} className="-mx-5 w-[calc(100%+2.5rem)] md:mx-0 md:w-full md:rounded-2xl" />
-      <header className="grid justify-items-center gap-3 text-center">
-        <h1 className="text-2xl font-bold">タネノート</h1>
-        <p className="text-muted-foreground">1日1問、1分で、自己PRのタネを貯める</p>
+      <Landscape stages={['flower', 'sprout', 'bud', 'seed', 'sprout']} className="h-56" />
+      <header>
+        <h1 className="font-note text-4xl font-semibold">タネノート</h1>
+        <p className="mt-3">1日1問、1分。書いた言葉が、自己PRになる。</p>
       </header>
       <AuthForm mode="login" onSubmit={({ email, password }) => signIn(email, password)} />
       <Button asChild variant="ghost">

@@ -1,8 +1,10 @@
-import { ChevronLeft, Copy, Pencil, RefreshCw, Trash2 } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { aiWriter } from '@/ai'
+import { LoadError, Loading } from '@/components/LoadState'
+import { OwnWords } from '@/components/OwnWords'
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -16,7 +18,7 @@ import {
   PR_KIND_LABEL, STARS, STYLE_LABEL,
   type PrConditions, type PrDraft, type PrSection, type PrSectionRole, type Seed,
 } from '@/types'
-import { ConditionFields, LoadError, Loading, OwnWords, StarGap } from './parts'
+import { ConditionFields, StarGap } from './parts'
 import { joinSections, sourceSeed, splitQuotes, unusedAnswers } from './quotes'
 
 const roleLabel = (role: PrSectionRole) =>
@@ -110,7 +112,7 @@ function DraftView({ draft, seeds, onDelete }: { draft: PrDraft; seeds: Seed[]; 
 
       <div className="mt-5 flex flex-wrap items-baseline justify-between gap-2">
         <p className="text-sm">
-          <OwnWords>この下地</OwnWords> はあなたの言葉
+          <OwnWords>蛍光ペン</OwnWords> はあなたの言葉
         </p>
         <p aria-live="polite" className={cn('text-sm', over > 0 && 'font-bold text-destructive')}>
           <span className="text-lg font-bold">{length}</span> / {draft.target_length}字
@@ -124,7 +126,7 @@ function DraftView({ draft, seeds, onDelete }: { draft: PrDraft; seeds: Seed[]; 
         </p>
       )}
 
-      <div className="mt-3 divide-y rounded-2xl border bg-card px-4">
+      <div className="mt-3 divide-y border border-print px-4">
         {draft.sections.map((section, i) => {
           // タネが複数だと同じ見出しが並ぶので、どのタネの話かを添える
           const source = seeds.length > 1 ? sourceSeed(section.text, seeds) : undefined
@@ -148,7 +150,6 @@ function DraftView({ draft, seeds, onDelete }: { draft: PrDraft; seeds: Seed[]; 
                 </h2>
                 {editing === null && !remaking && (
                   <Button variant="ghost" className="-mr-3" onClick={() => setEditing(i)}>
-                    <Pencil aria-hidden />
                     直す<span className="sr-only">: {roleLabel(section.role)}</span>
                   </Button>
                 )}
@@ -169,12 +170,10 @@ function DraftView({ draft, seeds, onDelete }: { draft: PrDraft; seeds: Seed[]; 
         editing === null && (
           <div className="mt-6 grid gap-3">
             <Button size="lg" onClick={copy}>
-              <Copy aria-hidden />
               全文をコピーする
             </Button>
             <div className="grid grid-cols-2 gap-3">
               <Button variant="outline" disabled={seeds.length === 0} onClick={() => setRemaking(true)}>
-                <RefreshCw aria-hidden />
                 作り直す
               </Button>
               <DeleteButton onDelete={onDelete} />
@@ -247,7 +246,7 @@ function RemakePanel({ draft, seeds, onClose }: { draft: PrDraft; seeds: Seed[];
   }
 
   return (
-    <section className="mt-6 grid gap-5 rounded-2xl border bg-card p-4">
+    <section className="mt-6 grid gap-5 border border-print p-4">
       <div>
         <h2 className="text-lg font-bold">条件を決めて作り直す</h2>
         <p className="mt-1 text-sm text-muted-foreground">いまの文章は、直したところも含めて新しい文章に置きかわります。</p>
@@ -266,7 +265,6 @@ function DeleteButton({ onDelete }: { onDelete: () => void }) {
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button variant="outline" className="text-destructive hover:text-destructive">
-          <Trash2 aria-hidden />
           削除する
         </Button>
       </AlertDialogTrigger>

@@ -2,10 +2,11 @@ import { X } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
+import { ChipItem } from '@/components/ChipItem'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { ToggleGroup } from '@/components/ui/toggle-group'
 import { useCreateSeed } from '@/data/hooks'
 import { formatDate, journalToday } from '@/lib/date'
 import { ASPECTS, type Aspect } from '@/types'
@@ -70,12 +71,11 @@ export function MemoPage() {
       {draft.words.length > 0 && (
         <ul aria-label="追加した単語" className="mt-3 flex flex-wrap gap-2">
           {draft.words.map((word) => (
-            <li key={word} className="flex max-w-full items-center rounded-3xl bg-accent pl-4 font-note text-accent-foreground">
+            <li key={word} className="flex max-w-full items-center border border-input pl-3 font-note font-semibold">
               <span className="min-w-0 py-2 break-words">{word}</span>
               <Button
                 variant="ghost"
                 size="icon"
-                className="rounded-full"
                 aria-label={`「${word}」を消す`}
                 disabled={saving}
                 onClick={() => update({ words: draft.words.filter((w) => w !== word) })}
@@ -90,7 +90,7 @@ export function MemoPage() {
         <Textarea
           id="memo-input"
           rows={1}
-          className="min-h-12 bg-card py-2.5 font-note"
+          className="ruled min-h-10 rounded-none border-0 px-1 py-0 font-note text-lg font-semibold"
           placeholder="カフェバイト、新人に教えた"
           aria-describedby={noWords ? 'memo-hint memo-error' : 'memo-hint'}
           aria-invalid={noWords}
@@ -110,8 +110,7 @@ export function MemoPage() {
       </div>
       {noWords && <p id="memo-error" role="alert" className="mt-2 text-sm text-destructive">単語を1つ以上書いてください。</p>}
 
-      <h2 id="aspects" className="mt-8 font-bold">どんな経験だった？</h2>
-      <p className="mt-1 text-sm text-muted-foreground">1つ以上選んでください。</p>
+      <h2 id="aspects" className="mt-8 font-bold">あてはまるものに○</h2>
       <ToggleGroup
         type="multiple"
         variant="outline"
@@ -123,17 +122,16 @@ export function MemoPage() {
         onValueChange={(v) => update({ aspects: v as Aspect[] })}
       >
         {ASPECTS.map(({ id, label }) => (
-          <ToggleGroupItem
+          <ChipItem
             key={id}
             id={`aspect-${id}`}
             value={id}
-            className="h-11 rounded-full px-4 shadow-none data-[state=on]:border-foreground data-[state=on]:bg-secondary data-[state=on]:font-bold data-[state=on]:text-secondary-foreground"
           >
             {label}
-          </ToggleGroupItem>
+          </ChipItem>
         ))}
       </ToggleGroup>
-      {noAspects && <p role="alert" className="mt-2 text-sm text-destructive">近いものを1つ以上選んでください。</p>}
+      {noAspects && <p role="alert" className="mt-2 text-sm text-destructive">1つ以上選んでください。</p>}
 
       <Actions>
         <Button size="lg" disabled={saving} onClick={() => void save('review')}>文章にする</Button>

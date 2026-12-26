@@ -1,16 +1,16 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
+import { OwnWords } from '@/components/OwnWords'
+import { LoadError, Loading } from '@/components/LoadState'
 import { Plant } from '@/components/Plant'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { useDeleteSeed, usePrDrafts, useSeeds } from '@/data/hooks'
 import { formatDate, toDateKey } from '@/lib/date'
 import { missingStars, STAGE_LABEL, stageOf } from '@/lib/stage'
 import { ASPECTS, PR_KIND_LABEL, STARS } from '@/types'
 import { DeleteSeed } from './DeleteSeed'
 import { Notice } from './Notice'
-import { OwnWords } from './OwnWords'
 import { displayTitle } from './seedFilter'
 import { StarSlot } from './StarSlot'
 
@@ -30,20 +30,8 @@ function SeedDetail({ id }: { id: string }) {
   // 一覧から来たときは履歴を戻る。検索条件もスクロール位置も元のまま
   const backToList = () => (fromList ? navigate(-1) : navigate('/seeds', { replace: true }))
 
-  if (isError)
-    return (
-      <Notice title="タネを読み込めませんでした">
-        <Button variant="outline" onClick={() => refetch()}>もう一度読み込む</Button>
-      </Notice>
-    )
-  if (!seeds)
-    return (
-      <div aria-busy="true" aria-label="読み込み中" className="grid gap-4">
-        <Skeleton className="h-8 w-24" />
-        <Skeleton className="h-16" />
-        <Skeleton className="h-40" />
-      </div>
-    )
+  if (isError) return <LoadError message="タネを読み込めませんでした。" onRetry={() => void refetch()} />
+  if (!seeds) return <Loading />
 
   const seed = seeds.find((s) => s.id === id)
   if (!seed) {
@@ -93,7 +81,7 @@ function SeedDetail({ id }: { id: string }) {
           <p className="text-sm text-muted-foreground">{formatDate(seed.occurred_on)}・{STAGE_LABEL[stage]}</p>
           <h1 className="mt-1 text-2xl font-bold break-words">{seed.title || <OwnWords>{title}</OwnWords>}</h1>
           <ul aria-label="タグ" className="mt-2 flex flex-wrap gap-1.5 empty:hidden">
-            {seed.tags.map((tag) => <li key={tag} className="rounded-full border px-3 py-0.5 text-sm">{tag}</li>)}
+            {seed.tags.map((tag) => <li key={tag} className="border border-input px-2 py-0.5 text-sm">{tag}</li>)}
           </ul>
         </div>
       </header>
@@ -112,7 +100,7 @@ function SeedDetail({ id }: { id: string }) {
           <h2 className="font-bold">その日のメモ</h2>
           <ul className="mt-2 flex flex-wrap gap-2">
             {seed.memos.map((memo, i) => (
-              <li key={i} className="max-w-full rounded-full bg-accent px-3 py-1 font-note break-words">{memo}</li>
+              <li key={i} className="max-w-full border border-input px-2.5 py-1 font-note font-semibold break-words">{memo}</li>
             ))}
           </ul>
           {seed.aspects.length > 0 && (
@@ -124,7 +112,7 @@ function SeedDetail({ id }: { id: string }) {
       )}
 
       <section className="mt-8">
-        <h2 className="font-bold">あなたの言葉（STAR）</h2>
+        <h2 className="font-bold">あなたの言葉</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {missing.length > 0
             ? `あと${missing.length}つ答えると、自己PRの材料がそろいます。`

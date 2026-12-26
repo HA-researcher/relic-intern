@@ -71,7 +71,7 @@ export function PassPage() {
         </tbody>
       </table>
 
-      <section aria-label="購入" className="grid gap-4 rounded-2xl bg-card p-5">
+      <section aria-label="購入" className="grid gap-4 border border-print p-5">
         {active ? (
           <div role="status" className="flex items-center gap-4">
             <Plant stage="flower" className="size-14" />

@@ -1,7 +1,6 @@
-import { CalendarDays, List } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
+import { LoadError, Loading } from '@/components/LoadState'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { usePrDrafts, useSeeds } from '@/data/hooks'
 import { Notice } from './Notice'
@@ -12,8 +11,8 @@ import { SeedSearch } from './SeedSearch'
 import { TagFilter } from './TagFilter'
 
 const VIEWS = [
-  { id: 'list', label: '一覧', icon: List },
-  { id: 'calendar', label: 'カレンダー', icon: CalendarDays },
+  { id: 'list', label: '一覧' },
+  { id: 'calendar', label: 'カレンダー' },
 ]
 
 /** 検索条件はすべて URL に持つ。詳細から戻っても、再読み込みしても消えない */
@@ -37,21 +36,8 @@ export function SeedsPage() {
       { replace: true, preventScrollReset: true },
     )
 
-  if (isError)
-    return (
-      <Notice title="タネを読み込めませんでした">
-        <Button variant="outline" onClick={() => refetch()}>もう一度読み込む</Button>
-      </Notice>
-    )
-  if (!seeds)
-    return (
-      <div aria-busy="true" aria-label="読み込み中" className="grid gap-3">
-        <Skeleton className="h-8 w-32" />
-        <Skeleton className="h-12" />
-        <Skeleton className="h-28" />
-        <Skeleton className="h-28" />
-      </div>
-    )
+  if (isError) return <LoadError message="タネを読み込めませんでした。" onRetry={() => void refetch()} />
+  if (!seeds) return <Loading />
 
   const found = filterSeeds(seeds, filter)
   const filtering = filter.q.trim() !== '' || filter.tags.length > 0
@@ -68,13 +54,12 @@ export function SeedsPage() {
             value={view}
             onValueChange={(v) => v && update({ view: v === 'calendar' ? v : null })}
           >
-            {VIEWS.map(({ id, label, icon: Icon }) => (
+            {VIEWS.map(({ id, label }) => (
               <ToggleGroupItem
                 key={id}
                 value={id}
-                className="h-11 px-4 data-[state=on]:bg-secondary data-[state=on]:font-bold data-[state=on]:text-secondary-foreground"
+                className="h-11 px-4"
               >
-                <Icon aria-hidden />
                 {label}
               </ToggleGroupItem>
             ))}

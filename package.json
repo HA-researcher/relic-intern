@@ -11,8 +11,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource/biz-udpgothic": "^6.0.0",
     "@fontsource/klee-one": "^6.0.0",
-    "@fontsource/zen-maru-gothic": "^6.0.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-query": "^5.108.10",
     "class-variance-authority": "^0.7.1",

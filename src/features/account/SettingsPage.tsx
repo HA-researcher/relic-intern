@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { ChevronRight, LogOut, Moon, Sun } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
@@ -77,7 +77,6 @@ function ThemeSection() {
     setTheme(value as Theme)
     setCurrent(value as Theme)
   }
-  const item = 'h-12 flex-1 data-[state=on]:bg-secondary data-[state=on]:font-bold data-[state=on]:text-secondary-foreground'
   return (
     <Section title="画面の明るさ">
       <ToggleGroup
@@ -88,11 +87,11 @@ function ThemeSection() {
         aria-label="画面の明るさ"
         className="w-full"
       >
-        <ToggleGroupItem value="dark" className={item}>
-          <Moon aria-hidden />夜
+        <ToggleGroupItem value="dark" className="h-12 flex-1">
+          夜
         </ToggleGroupItem>
-        <ToggleGroupItem value="light" className={item}>
-          <Sun aria-hidden />昼
+        <ToggleGroupItem value="light" className="h-12 flex-1">
+          昼
         </ToggleGroupItem>
       </ToggleGroup>
     </Section>
@@ -185,7 +184,6 @@ export function SettingsPage() {
       <DataSection />
       <div className="grid gap-2 pt-6">
         <Button variant="outline" className="h-12" onClick={() => void signOut()}>
-          <LogOut aria-hidden />
           ログアウト
         </Button>
         <p className="text-center text-sm text-muted-foreground">

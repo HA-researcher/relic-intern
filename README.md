@@ -12,7 +12,36 @@ npm install
 npm run dev
 ```
 
-- [作業分担とサイトマップ](docs/WORK_PLAN.md)
+![夜の画面。左から、今日の1問、達成、単語メモ](docs/images/record.png)
+![昼の画面。左から、タネの詳細、下書きを作る、自己PRの下書き](docs/images/pr.png)
+
+## 発表で見せる流れ
+
+1. 「今日の1問」に、思い出した言葉のまま答える
+2. 「タネ」で、貯まった経験を見る
+3. 「自己PR」→「下書きを作る」で「粘り強さ」に○を付け、タネを選ぶ
+4. 蛍光ペンの部分が本人の言葉のまま残った、STAR 形式の下書きができる
+
+最初の状態に戻すには、「設定」の「サンプルデータに戻す」を押します。
+
+## サイトマップ
+
+| URL | 画面 |
+|---|---|
+| `/login` `/signup` | ログイン、新規登録（見た目だけ） |
+| `/` | 今日の1問 |
+| `/memo` | 単語でメモする |
+| `/seeds/:id/review` | 文章を確認する |
+| `/seeds/:id/planted` | 達成画面 |
+| `/seeds` | タネの一覧、カレンダー、検索 |
+| `/seeds/:id` | タネの詳細 |
+| `/pr` | 自己PR、ガクチカの下書き一覧 |
+| `/pr/new` | 下書きを作る |
+| `/pr/:id` | 下書きの確認、編集、コピー |
+| `/settings` | 設定 |
+| `/pass` | シーズンパス（決済なし） |
+
+設計の資料: [ビジュアルの方針](docs/DESIGN.md)、[作業分担の記録](docs/WORK_PLAN.md)
 
 ## 技術スタック
 
@@ -35,4 +64,9 @@ npm run dev
 | `pr_drafts` | 自己PR、ガクチカの下書きと作成条件。本文は STAR の段落ごと |
 | `pr_draft_seeds` | 下書きに使ったタネ（いまは `pr_drafts.seed_ids` で代用） |
 
-Supabase に接続するときは、`src/data/repository.ts` と同じ形の実装を作って `src/data/index.ts` で差し替えます。AI は `src/ai/index.ts`、認証は `src/app/auth.tsx` が差し替え口です。
+## Supabase への接続
+
+1. 上の表のテーブルを作り、本人の行だけ読み書きできるように RLS を設定する
+2. `src/data/repository.ts` と同じ形の実装を作り、`src/data/index.ts` で差し替える
+3. `src/app/auth.tsx` の中身を `supabase.auth` に置き換える
+4. AI は、API キーを隠すため Supabase Edge Functions で呼び、`src/ai/index.ts` で差し替える。本人の回答を書き換えない約束（`src/ai/writer.ts`）を守る

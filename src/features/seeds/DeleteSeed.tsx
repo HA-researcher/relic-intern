@@ -1,4 +1,3 @@
-import { Trash2 } from 'lucide-react'
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -18,7 +17,6 @@ export function DeleteSeed({ title, used, disabled, onDelete }: Props) {
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button variant="ghost" disabled={disabled} className="text-destructive hover:text-destructive">
-          <Trash2 aria-hidden />
           このタネを削除する
         </Button>
       </AlertDialogTrigger>

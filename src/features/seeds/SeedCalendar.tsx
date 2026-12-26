@@ -92,7 +92,7 @@ export function SeedCalendar({ seeds, drafts, month: monthParam, day, onChange }
                 {/* 複数ある日は、いちばん育っているタネの絵で表す */}
                 <Plant stage={GROWTH.findLast((g) => stages.includes(g))!} className="size-8" />
                 {items.length > 1 && (
-                  <span className="absolute right-0.5 bottom-1 grid size-5 place-content-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                  <span className="absolute bottom-1 left-1/2 ml-1.5 grid size-5 place-content-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                     {items.length}
                   </span>
                 )}

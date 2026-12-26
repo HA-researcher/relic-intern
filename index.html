@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ja" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#1b201a" />
+    <meta name="description" content="今日の経験を単語でメモするだけ。AIが言葉にして、自己PRのタネに育てる就活ジャーナル。" />
+    <title>タネノート</title>
+    <script>
+      // 描画前にテーマを決めて、夜に白い画面が一瞬出るのを防ぐ
+      try {
+        if (localStorage.getItem('tanenote:theme') === 'light') document.documentElement.classList.remove('dark')
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

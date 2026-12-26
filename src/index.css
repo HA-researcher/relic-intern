@@ -1,0 +1,114 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+/* 昼: 朝の畑。明るい若葉色の紙に、濃い葉の緑 */
+:root {
+  --background: #eef1e6;
+  --foreground: #2a3126;
+  --card: #fafbf5;
+  --card-foreground: #2a3126;
+  --popover: #fafbf5;
+  --popover-foreground: #2a3126;
+  --primary: #3f6138;
+  --primary-foreground: #fafbf5;
+  --secondary: #dfe6d3;
+  --secondary-foreground: #2a3126;
+  --muted: #e4e9da;
+  --muted-foreground: #58634f;
+  --accent: #dbe4cd;
+  --accent-foreground: #2a3126;
+  --destructive: #a8402c;
+  --border: #d0d8c2;
+  --input: #aab59b;
+  --ring: #5f8a4a;
+  --leaf: #5f8a4a;
+  --soil: #a5835f;
+  --kernel: #6d4a2c;
+  --petal: #dd8040;
+  --radius: 0.875rem;
+}
+
+/* 夜: 枕元の灯りに照らされた畑。青い光を抑えた緑がかった闇と灯りの色 */
+.dark {
+  --background: #1b201a;
+  --foreground: #ece5d3;
+  --card: #252b23;
+  --card-foreground: #ece5d3;
+  --popover: #2a3128;
+  --popover-foreground: #ece5d3;
+  --primary: #ecb968;
+  --primary-foreground: #2b200d;
+  --secondary: #333b2f;
+  --secondary-foreground: #ece5d3;
+  --muted: #2b3228;
+  --muted-foreground: #abaf9a;
+  --accent: #38412f;
+  --accent-foreground: #ece5d3;
+  --destructive: #ec9a80;
+  --border: #38402f;
+  --input: #5c6652;
+  --ring: #ecb968;
+  --leaf: #a8c686;
+  --soil: #594636;
+  --kernel: #d6a978;
+  --petal: #f0b069;
+}
+
+@theme inline {
+  --font-sans: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', sans-serif;
+  --font-note: 'Klee One', 'Zen Maru Gothic', sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-leaf: var(--leaf);
+  --color-soil: var(--soil);
+  --color-kernel: var(--kernel);
+  --color-petal: var(--petal);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 2px);
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+  html.dark { color-scheme: dark; }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    line-break: strict;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1, h2, h3 { text-wrap: balance; word-break: auto-phrase; }
+  button:not(:disabled), [role='button'] { cursor: pointer; }
+}
+
+/* 植物の成長 */
+.plant-stem { transition: stroke-dashoffset 900ms cubic-bezier(0.3, 0.8, 0.3, 1); }
+.plant-part { transition: transform 700ms cubic-bezier(0.3, 1.3, 0.5, 1) 250ms, opacity 300ms 250ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

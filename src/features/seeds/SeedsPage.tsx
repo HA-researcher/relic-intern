@@ -1,7 +1,7 @@
 import { CalendarDays, List } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
+import { LoadError, Loading } from '@/components/LoadState'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { usePrDrafts, useSeeds } from '@/data/hooks'
 import { Notice } from './Notice'
@@ -37,21 +37,8 @@ export function SeedsPage() {
       { replace: true, preventScrollReset: true },
     )
 
-  if (isError)
-    return (
-      <Notice title="タネを読み込めませんでした">
-        <Button variant="outline" onClick={() => refetch()}>もう一度読み込む</Button>
-      </Notice>
-    )
-  if (!seeds)
-    return (
-      <div aria-busy="true" aria-label="読み込み中" className="grid gap-3">
-        <Skeleton className="h-8 w-32" />
-        <Skeleton className="h-12" />
-        <Skeleton className="h-28" />
-        <Skeleton className="h-28" />
-      </div>
-    )
+  if (isError) return <LoadError message="タネを読み込めませんでした。" onRetry={() => void refetch()} />
+  if (!seeds) return <Loading />
 
   const found = filterSeeds(seeds, filter)
   const filtering = filter.q.trim() !== '' || filter.tags.length > 0
@@ -72,7 +59,7 @@ export function SeedsPage() {
               <ToggleGroupItem
                 key={id}
                 value={id}
-                className="h-11 px-4 data-[state=on]:bg-secondary data-[state=on]:font-bold data-[state=on]:text-secondary-foreground"
+                className="h-11 px-4"
               >
                 <Icon aria-hidden />
                 {label}

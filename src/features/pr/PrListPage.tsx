@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { LoadError, Loading } from '@/components/LoadState'
 import { Plant } from '@/components/Plant'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -6,7 +7,6 @@ import { usePrDrafts } from '@/data/hooks'
 import { formatDate, toDateKey } from '@/lib/date'
 import { countChars } from '@/lib/utils'
 import { PR_KIND_LABEL, type PrDraft } from '@/types'
-import { LoadError, Loading } from './parts'
 import { joinSections } from './quotes'
 
 export function PrListPage() {

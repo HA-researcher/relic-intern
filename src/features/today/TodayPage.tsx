@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { aiWriter } from '@/ai'
 import type { DailyQuestion } from '@/ai/writer'
 import { Landscape } from '@/components/Landscape'
+import { LoadError, Loading } from '@/components/LoadState'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
@@ -15,7 +16,7 @@ import { missingStars, seedTitle, stageOf } from '@/lib/stage'
 import { cn } from '@/lib/utils'
 import { STARS, type Seed } from '@/types'
 import { hasMemoDraft, readComposer, saveComposer, type AnswerDraft } from './composer'
-import { Actions, LoadError, Loading, SCENE, Screen } from './parts'
+import { Actions, SCENE, Screen } from './parts'
 import { excerpt } from './words'
 
 export function TodayPage() {
@@ -39,7 +40,7 @@ export function TodayPage() {
 
   return (
     <Screen>
-      <Landscape stages={seeds.map((s) => stageOf(s, drafts))} className={cn(SCENE, 'h-36 md:h-56')} />
+      <Landscape stages={seeds.map((s) => stageOf(s, drafts))} className={cn(SCENE, 'h-36 md:h-44')} />
       <p className="mt-4 text-sm text-muted-foreground">{formatDate(today)}</p>
       {/* 保存中は、達成画面へ移るまで回答欄のままにする */}
       {answered && !saving ? (
@@ -141,7 +142,7 @@ function Ask({ seeds, today, saving, setSaving, onRest }: {
   return (
     <>
       <h1 className="text-sm text-muted-foreground">今日の1問</h1>
-      <p className="mt-4 text-2xl leading-relaxed font-bold text-balance md:mt-8 md:text-3xl md:leading-relaxed" id="question" aria-live="polite">
+      <p className="mt-4 text-2xl leading-relaxed font-bold text-balance [word-break:auto-phrase] md:text-3xl md:leading-relaxed" id="question" aria-live="polite">
         {question.question}
       </p>
       {source && <p className="mt-2 text-sm text-muted-foreground">{formatDate(source.occurred_on)}のタネから</p>}
@@ -232,7 +233,7 @@ function MemoLinks({ seeds }: { seeds: Seed[] }) {
   const reviewing = seeds.find((s) => s.id in reviews)
   return (
     <div className="flex flex-col gap-2">
-      <Button asChild variant="outline" className="justify-between shadow-none">
+      <Button asChild variant="outline" className="justify-between">
         <Link to="/memo">
           <span className="flex items-center gap-2">
             <PenLine aria-hidden />
@@ -242,7 +243,7 @@ function MemoLinks({ seeds }: { seeds: Seed[] }) {
         </Link>
       </Button>
       {reviewing && (
-        <Button asChild variant="outline" className="justify-between shadow-none">
+        <Button asChild variant="outline" className="justify-between">
           <Link to={`/seeds/${reviewing.id}/review`}>
             <span className="min-w-0 truncate">確認の途中：{seedTitle(reviewing)}</span>
             <ChevronRight aria-hidden />

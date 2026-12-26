@@ -2,16 +2,19 @@ import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { aiWriter } from '@/ai'
+import { ChipItem } from '@/components/ChipItem'
+import { LoadError, Loading } from '@/components/LoadState'
+import { OwnWords } from '@/components/OwnWords'
 import { Plant } from '@/components/Plant'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { ToggleGroup } from '@/components/ui/toggle-group'
 import { useCreatePrDraft, usePrDrafts, useSeeds } from '@/data/hooks'
 import { formatDate } from '@/lib/date'
 import { missingStars, seedTitle, stageOf } from '@/lib/stage'
 import { cn, countChars } from '@/lib/utils'
 import type { PrDraft, Seed } from '@/types'
-import { ConditionFields, LoadError, Loading, OwnWords, StarGap, type EditableConditions } from './parts'
+import { ConditionFields, StarGap, type EditableConditions } from './parts'
 
 const MAX_SEEDS = 3
 /** 強みを決めずに、すべてのタネから選ぶ */
@@ -105,14 +108,13 @@ function PrForm({ seeds, drafts }: { seeds: Seed[]; drafts: PrDraft[] }) {
           className="w-full flex-wrap"
         >
           {[...countStrengths(seeds), [ANY, seeds.length] as const].map(([tag, count]) => (
-            <ToggleGroupItem
+            <ChipItem
               key={tag}
               value={tag}
-              className="h-11 max-w-full rounded-full px-4 shadow-none data-[state=on]:border-foreground data-[state=on]:font-bold"
             >
               <span className="truncate">{tag === ANY ? '決めずに選ぶ' : tag}</span>
               <span className="text-xs">{count}件</span>
-            </ToggleGroupItem>
+            </ChipItem>
           ))}
         </ToggleGroup>
       </Step>

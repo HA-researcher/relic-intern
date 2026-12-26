@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { OwnWords } from '@/components/OwnWords'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { useCreateAnswer, useUpdateAnswer } from '@/data/hooks'
 import { journalToday } from '@/lib/date'
 import type { Answer, STARS } from '@/types'
-import { OwnWords } from './OwnWords'
 
 interface Props {
   seedId: string

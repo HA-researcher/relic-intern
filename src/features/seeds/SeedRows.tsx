@@ -1,9 +1,9 @@
 import { Link } from 'react-router'
+import { OwnWords } from '@/components/OwnWords'
 import { Plant } from '@/components/Plant'
 import { formatDate } from '@/lib/date'
 import { missingStars, STAGE_LABEL, stageOf } from '@/lib/stage'
 import { STARS, type PrDraft, type Seed } from '@/types'
-import { OwnWords } from './OwnWords'
 import { displayTitle } from './seedFilter'
 
 function SeedRow({ seed, drafts }: { seed: Seed; drafts: PrDraft[] }) {

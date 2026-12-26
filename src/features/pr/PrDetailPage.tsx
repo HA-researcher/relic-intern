@@ -3,6 +3,8 @@ import { useId, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { aiWriter } from '@/ai'
+import { LoadError, Loading } from '@/components/LoadState'
+import { OwnWords } from '@/components/OwnWords'
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -16,7 +18,7 @@ import {
   PR_KIND_LABEL, STARS, STYLE_LABEL,
   type PrConditions, type PrDraft, type PrSection, type PrSectionRole, type Seed,
 } from '@/types'
-import { ConditionFields, LoadError, Loading, OwnWords, StarGap } from './parts'
+import { ConditionFields, StarGap } from './parts'
 import { joinSections, sourceSeed, splitQuotes, unusedAnswers } from './quotes'
 
 const roleLabel = (role: PrSectionRole) =>

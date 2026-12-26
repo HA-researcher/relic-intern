@@ -77,7 +77,6 @@ function ThemeSection() {
     setTheme(value as Theme)
     setCurrent(value as Theme)
   }
-  const item = 'h-12 flex-1 data-[state=on]:bg-secondary data-[state=on]:font-bold data-[state=on]:text-secondary-foreground'
   return (
     <Section title="画面の明るさ">
       <ToggleGroup
@@ -88,10 +87,10 @@ function ThemeSection() {
         aria-label="画面の明るさ"
         className="w-full"
       >
-        <ToggleGroupItem value="dark" className={item}>
+        <ToggleGroupItem value="dark" className="h-12 flex-1">
           <Moon aria-hidden />夜
         </ToggleGroupItem>
-        <ToggleGroupItem value="light" className={item}>
+        <ToggleGroupItem value="light" className="h-12 flex-1">
           <Sun aria-hidden />昼
         </ToggleGroupItem>
       </ToggleGroup>

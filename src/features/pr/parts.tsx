@@ -1,40 +1,10 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { missingStars } from '@/lib/stage'
 import { PR_KIND_LABEL, STARS, STYLE_LABEL, type PrConditions, type Seed } from '@/types'
-
-export function Loading() {
-  return (
-    <div role="status" aria-label="読み込み中" className="grid gap-4">
-      <Skeleton className="h-8 w-40" />
-      <Skeleton className="h-32 rounded-2xl" />
-      <Skeleton className="h-32 rounded-2xl" />
-    </div>
-  )
-}
-
-export function LoadError({ onRetry }: { onRetry: () => void }) {
-  return (
-    <div role="alert" className="grid justify-items-start gap-4">
-      <p>読み込めませんでした。</p>
-      <Button variant="outline" onClick={onRetry}>もう一度読み込む</Button>
-    </div>
-  )
-}
-
-/** 本人の言葉。蛍光ペンで引いたような下地で、つなぎの文と見分ける */
-export function OwnWords({ children }: { children: string }) {
-  return (
-    <mark className="rounded-sm bg-accent box-decoration-clone px-1 py-0.5 font-note break-words text-accent-foreground">
-      {children}
-    </mark>
-  )
-}
 
 /** 足りない STAR を示して、タネの詳細へ案内する */
 export function StarGap({ seed }: { seed: Seed }) {
@@ -76,7 +46,7 @@ function Choice<T extends string>({ label, value, options, onChange }: {
           <ToggleGroupItem
             key={id}
             value={id}
-            className="h-11 flex-1 shadow-none data-[state=on]:font-bold"
+            className="h-11 flex-1"
           >
             {text}
           </ToggleGroupItem>

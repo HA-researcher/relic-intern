@@ -3,12 +3,13 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { aiWriter } from '@/ai'
+import { ChipItem } from '@/components/ChipItem'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { ToggleGroup } from '@/components/ui/toggle-group'
 import { useUpdateSeed } from '@/data/hooks'
 import { formatDate } from '@/lib/date'
 import { seedTitle } from '@/lib/stage'
@@ -191,13 +192,12 @@ function Review({ seed }: { seed: Seed }) {
         onValueChange={(tags) => update({ ...draft, tags })}
       >
         {tagOptions.map((tag) => (
-          <ToggleGroupItem
+          <ChipItem
             key={tag}
             value={tag}
-            className="h-11 rounded-full px-4 shadow-none data-[state=on]:border-foreground data-[state=on]:bg-secondary data-[state=on]:font-bold data-[state=on]:text-secondary-foreground"
           >
             {tag}
-          </ToggleGroupItem>
+          </ChipItem>
         ))}
       </ToggleGroup>
 

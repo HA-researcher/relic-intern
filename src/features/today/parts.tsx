@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { LoadError, Loading } from '@/components/LoadState'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { useSeeds } from '@/data/hooks'
 import { cn } from '@/lib/utils'
 import type { Seed } from '@/types'
@@ -20,25 +20,6 @@ export function Screen({ children, className }: { children: ReactNode; className
 
 export function Actions({ children }: { children: ReactNode }) {
   return <div className="mt-auto flex flex-col gap-2 pt-8">{children}</div>
-}
-
-export function Loading() {
-  return (
-    <div role="status" aria-label="読み込み中" className="space-y-4">
-      <Skeleton className="h-5 w-32" />
-      <Skeleton className="h-16 w-full" />
-      <Skeleton className="h-40 w-full" />
-    </div>
-  )
-}
-
-export function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
-  return (
-    <div role="alert" className="space-y-4 rounded-2xl bg-card p-5">
-      <p>{message}</p>
-      <Button variant="secondary" onClick={onRetry}>もう一度試す</Button>
-    </div>
-  )
 }
 
 /** URL の id からタネを読み、読み込み中、失敗、見つからないときの表示を引き受ける */

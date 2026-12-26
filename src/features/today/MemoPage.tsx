@@ -2,10 +2,11 @@ import { X } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
+import { ChipItem } from '@/components/ChipItem'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { ToggleGroup } from '@/components/ui/toggle-group'
 import { useCreateSeed } from '@/data/hooks'
 import { formatDate, journalToday } from '@/lib/date'
 import { ASPECTS, type Aspect } from '@/types'
@@ -123,14 +124,13 @@ export function MemoPage() {
         onValueChange={(v) => update({ aspects: v as Aspect[] })}
       >
         {ASPECTS.map(({ id, label }) => (
-          <ToggleGroupItem
+          <ChipItem
             key={id}
             id={`aspect-${id}`}
             value={id}
-            className="h-11 rounded-full px-4 shadow-none data-[state=on]:border-foreground data-[state=on]:bg-secondary data-[state=on]:font-bold data-[state=on]:text-secondary-foreground"
           >
             {label}
-          </ToggleGroupItem>
+          </ChipItem>
         ))}
       </ToggleGroup>
       {noAspects && <p role="alert" className="mt-2 text-sm text-destructive">近いものを1つ以上選んでください。</p>}

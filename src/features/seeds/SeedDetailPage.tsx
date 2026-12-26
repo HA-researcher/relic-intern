@@ -1,16 +1,16 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
+import { OwnWords } from '@/components/OwnWords'
+import { LoadError, Loading } from '@/components/LoadState'
 import { Plant } from '@/components/Plant'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { useDeleteSeed, usePrDrafts, useSeeds } from '@/data/hooks'
 import { formatDate, toDateKey } from '@/lib/date'
 import { missingStars, STAGE_LABEL, stageOf } from '@/lib/stage'
 import { ASPECTS, PR_KIND_LABEL, STARS } from '@/types'
 import { DeleteSeed } from './DeleteSeed'
 import { Notice } from './Notice'
-import { OwnWords } from './OwnWords'
 import { displayTitle } from './seedFilter'
 import { StarSlot } from './StarSlot'
 
@@ -30,20 +30,8 @@ function SeedDetail({ id }: { id: string }) {
   // 一覧から来たときは履歴を戻る。検索条件もスクロール位置も元のまま
   const backToList = () => (fromList ? navigate(-1) : navigate('/seeds', { replace: true }))
 
-  if (isError)
-    return (
-      <Notice title="タネを読み込めませんでした">
-        <Button variant="outline" onClick={() => refetch()}>もう一度読み込む</Button>
-      </Notice>
-    )
-  if (!seeds)
-    return (
-      <div aria-busy="true" aria-label="読み込み中" className="grid gap-4">
-        <Skeleton className="h-8 w-24" />
-        <Skeleton className="h-16" />
-        <Skeleton className="h-40" />
-      </div>
-    )
+  if (isError) return <LoadError message="タネを読み込めませんでした。" onRetry={() => void refetch()} />
+  if (!seeds) return <Loading />
 
   const seed = seeds.find((s) => s.id === id)
   if (!seed) {

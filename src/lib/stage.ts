@@ -4,6 +4,9 @@ import { STARS, type PrDraft, type Seed, type Star } from '@/types'
 export type Stage = 'seed' | 'sprout' | 'bud' | 'flower'
 export const STAGE_LABEL: Record<Stage, string> = { seed: 'タネ', sprout: '芽', bud: 'つぼみ', flower: '花' }
 
+/** 育ち具合を数で表したもの。大きいほど育っている */
+export const GROWTH: Record<Stage, number> = { seed: 0, sprout: 1, bud: 2, flower: 3 }
+
 export const missingStars = (seed: Seed): Star[] =>
   STARS.map((s) => s.id).filter((star) => !seed.answers.some((a) => a.star === star))
 

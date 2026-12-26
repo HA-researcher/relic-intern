@@ -1,5 +1,4 @@
 /** 花畑の絵の具。canvas は CSS の変数を使えないので、風景の色はこのファイルだけに置く。[昼, 夜] の順 */
-export type Season = 0 | 1 | 2 | 3
 export const SEASONS = ['春', '夏', '秋', '冬'] as const
 
 type Pair<T> = [day: T, night: T]

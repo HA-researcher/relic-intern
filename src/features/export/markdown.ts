@@ -50,6 +50,14 @@ function matchRequest(wanted: string) {
   ]
 }
 
+/** 取り込める形の説明。見出しの行をそのまま書くと、取り込むときに記録と見分けられないので、文の中で示す */
+const FORMAT = [
+  `- 最初の行は「${RECORDS_HEADING}」。記録1件ごとに「## 見出し」を置き、その下に「- 項目名：内容」を1行ずつ並べる。`,
+  `- 項目名は、${[LABELS.id, LABELS.date, LABELS.aspects, LABELS.tags, LABELS.memos].join('、')}、${STARS.map((s) => `${s.label}${QUESTION_SUFFIX}（日付）、${s.label}`).join('、')}、${LABELS.body}。元の記録にない項目は書かない。`,
+  '- 日付は 2026-01-31 の形。項目名のあとの「：」は全角のまま。',
+  '- 内容が2行以上のときは、2行目からの行頭に半角スペースを2つ入れる。',
+].join('\n')
+
 const TIDY_REQUEST = [
   '# AIへのお願い',
   [
@@ -57,13 +65,20 @@ const TIDY_REQUEST = [
     '',
     '- 迷うものは残してください。小さな経験でも、自分で考えたり動いたりしたことは残してください。',
     `- ${OWN_WORDS}残す記録は、IDも含めて一字も変えないでください。まとめたり、足したりもしないでください。`,
-    `- 残す記録を、「${RECORDS_HEADING}」の見出しから同じ形の Markdown で、1つのコードブロックに入れて返してください。`,
+    '- 残す記録は、下の「返す形式」のとおりに、1つのコードブロックに入れて返してください。省略せず、すべて書いてください。',
     '- 外した記録の見出しと理由は、コードブロックの外に書いてください。',
   ].join('\n'),
+  '# 返す形式',
+  FORMAT,
 ]
+
+/** AI への依頼文。引き継ぎでは空になる */
+export function requestText(purpose: Purpose, requirements = '') {
+  if (purpose === 'move') return ''
+  return (purpose === 'match' ? matchRequest(requirements.trim()) : TIDY_REQUEST).join('\n\n')
+}
 
 /** ほかの AI にそのまま貼れるように、依頼文と記録を1つにまとめる。引き継ぎでは記録だけにする */
 export function toMarkdown(seeds: Seed[], purpose: Purpose, requirements = '') {
-  const request = { match: () => matchRequest(requirements.trim()), tidy: () => TIDY_REQUEST, move: () => [] }[purpose]()
-  return [...request, RECORDS_HEADING, ...seeds.map(seedToMarkdown)].join('\n\n') + '\n'
+  return [requestText(purpose, requirements), RECORDS_HEADING, ...seeds.map(seedToMarkdown)].filter(Boolean).join('\n\n') + '\n'
 }

@@ -14,7 +14,7 @@ import { isPassActive, PASS_MONTHS, PASS_PRICE } from '@/features/account/pass'
 import { track } from '@/lib/analytics'
 import { journalToday } from '@/lib/date'
 import type { Seed } from '@/types'
-import { seedToMarkdown, toMarkdown, type Purpose } from './markdown'
+import { requestText, seedToMarkdown, toMarkdown, type Purpose } from './markdown'
 
 const PURPOSES: { id: Purpose; label: string }[] = [
   { id: 'match', label: '会社に合う経験を選ぶ' },
@@ -77,11 +77,13 @@ function ExportForm({ seeds }: { seeds: Seed[] }) {
   const [purpose, setPurpose] = useState<Purpose>('match')
   const text = toMarkdown(seeds, purpose, requirements)
 
-  const copy = async () => {
+  const request = requestText(purpose, requirements)
+
+  const copy = async (what: 'all' | 'request') => {
     try {
-      await navigator.clipboard.writeText(text)
-      track('records_exported', { purpose, method: 'copy' })
-      toast.success('全文をコピーしました')
+      await navigator.clipboard.writeText(what === 'all' ? text : request)
+      if (what === 'all') track('records_exported', { purpose, method: 'copy' })
+      toast.success(what === 'all' ? '全文をコピーしました' : '依頼文をコピーしました')
     } catch {
       toast.error('コピーできませんでした。下の文章を長押しして選んでください。')
     }
@@ -138,10 +140,14 @@ function ExportForm({ seeds }: { seeds: Seed[] }) {
             人の名前やバイト先など、ほかの AI に渡したくないことが入っていないか、下の内容を確かめてください。
           </p>
         )}
-        <Button size="lg" onClick={copy}>全文をコピーする</Button>
+        <Button size="lg" onClick={() => void copy('all')}>{request ? '依頼文と記録をコピーする' : '記録をコピーする'}</Button>
         <Button variant="outline" className="h-12" onClick={download}>ファイルで保存する（.md）</Button>
+        {request && (
+          <Button variant="ghost" onClick={() => void copy('request')}>依頼文だけをコピーする</Button>
+        )}
       </div>
-      <Preview title={`書き出す内容（タネ${seeds.length}件）`} text={text} />
+      {request && <Preview title="AIへの依頼文" text={request} />}
+      <Preview title={`記録（タネ${seeds.length}件）`} text={toMarkdown(seeds, 'move')} />
     </>
   )
 }

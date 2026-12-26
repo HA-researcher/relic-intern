@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { createSampleData } from '@/data/sampleData'
 import type { Seed } from '@/types'
-import { toMarkdown } from './markdown'
+import { requestText, toMarkdown } from './markdown'
 import { compare, parseMarkdown } from './parse'
 
 const { seeds } = createSampleData('user', '2026-12-26')
@@ -65,4 +65,12 @@ test('別の記録を取り込むときは、いまのタネを消す候補に�
   const plan = compare(records, seeds)
   expect(plan.added).toHaveLength(1)
   expect(plan.missing).toEqual([])
+})
+
+test('整理の依頼文に書いた形式が、実際の書き出しと合っている', () => {
+  const request = requestText('tidy')
+  const labels = [...toMarkdown(seeds, 'move').matchAll(/^- ([^：（]+)/gm)].map((m) => m[1])
+  for (const label of new Set(labels)) expect(request).toContain(label)
+  // 依頼文の中の説明を、記録として読んでしまわない
+  expect(parseMarkdown(request).records).toEqual([])
 })

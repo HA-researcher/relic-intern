@@ -10,8 +10,8 @@ const STEPS: CoachStep[] = [
   { target: '/pr', title: 'タネから自己PRを作る', text: '強みを選ぶと、あなたの言葉を引用した下書きができます。' },
 ]
 
-/** 花畑が現れる最初の演出を、さえぎらないように待つ時間 */
-const AFTER_OPENING = 5000
+/** 最初の演出で、花畑の形が見えてくるまで待つ時間。長いと、案内の前に書き始めてしまう */
+const AFTER_OPENING = 2500
 
 /** はじめて開いたときに1度だけ、使い方を案内する。設定から、もう一度見られる */
 export function Guide() {

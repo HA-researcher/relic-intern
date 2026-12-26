@@ -4,6 +4,12 @@ import type { Answer, PrDraft, Seed } from '@/types'
 import type { Repository } from './repository'
 import { createSampleData } from './sampleData'
 
+/** 中間テーブルの on delete cascade に相当 */
+function removeSeed(db: Db, id: string) {
+  db.seeds = db.seeds.filter((s) => s.id !== id)
+  for (const d of db.prDrafts) d.seed_ids = d.seed_ids.filter((s) => s !== id)
+}
+
 /** モック用。ブラウザの localStorage に保存する */
 interface Db {
   seeds: Seed[]
@@ -58,10 +64,23 @@ export const localRepository: Repository = {
     return change((db) => patchRow<Seed>(db.seeds, id, patch))
   },
   async deleteSeed(id) {
+    change((db) => removeSeed(db, id))
+  },
+  async importSeeds(records, deleteIds) {
     change((db) => {
-      db.seeds = db.seeds.filter((s) => s.id !== id)
-      // 中間テーブルの on delete cascade に相当
-      for (const d of db.prDrafts) d.seed_ids = d.seed_ids.filter((s) => s !== id)
+      for (const id of deleteIds) removeSeed(db, id)
+      const now = Date.now()
+      records.forEach(({ id, answers, ...input }, i) => {
+        if (id && db.seeds.some((s) => s.id === id)) return
+        // 書き出しは新しい順なので、同じ日のタネの並びが保たれるように1ミリ秒ずつ古くする
+        const created_at = new Date(now - i).toISOString()
+        const seed = { ...newRow(), created_at, ...(id && { id }) }
+        db.seeds.push({
+          ...input,
+          ...seed,
+          answers: answers.map((a) => ({ ...a, ...newRow(), created_at, seed_id: seed.id })),
+        })
+      })
     })
   },
   async createAnswer(input) {

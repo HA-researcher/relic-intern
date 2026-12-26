@@ -1,8 +1,11 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { LoginPage } from '@/features/account/LoginPage'
 import { PassPage } from '@/features/account/PassPage'
+import { PrivacyPage } from '@/features/account/PrivacyPage'
 import { SettingsPage } from '@/features/account/SettingsPage'
 import { SignUpPage } from '@/features/account/SignUpPage'
+import { ExportPage } from '@/features/export/ExportPage'
+import { ImportPage } from '@/features/export/ImportPage'
 import { PrDetailPage } from '@/features/pr/PrDetailPage'
 import { PrListPage } from '@/features/pr/PrListPage'
 import { PrNewPage } from '@/features/pr/PrNewPage'
@@ -17,6 +20,7 @@ import { AppLayout } from './AppLayout'
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   { path: '/signup', element: <SignUpPage /> },
+  { path: '/privacy', element: <PrivacyPage /> },
   {
     element: <AppLayout />,
     children: [
@@ -29,6 +33,8 @@ export const router = createBrowserRouter([
       { path: 'pr', element: <PrListPage /> },
       { path: 'pr/new', element: <PrNewPage /> },
       { path: 'pr/:id', element: <PrDetailPage /> },
+      { path: 'export', element: <ExportPage /> },
+      { path: 'import', element: <ImportPage /> },
       { path: 'pass', element: <PassPage /> },
       { path: 'settings', element: <SettingsPage /> },
     ],

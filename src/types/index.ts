@@ -60,6 +60,9 @@ export interface Seed {
 export type SeedInput = Pick<Seed, 'occurred_on' | 'memos' | 'aspects'> & Partial<Pick<Seed, 'title' | 'body' | 'tags'>>
 export type SeedPatch = Partial<SeedInput>
 
+/** 書き出したファイルから読んだタネ。id は、ファイルになければ null */
+export type ImportedSeed = Required<SeedInput> & { id: string | null; answers: Omit<AnswerInput, 'seed_id'>[] }
+
 export type PrKind = 'self_pr' | 'gakuchika'
 export const PR_KIND_LABEL: Record<PrKind, string> = { self_pr: '自己PR', gakuchika: 'ガクチカ' }
 export type WritingStyle = 'desu' | 'dearu'
@@ -97,6 +100,6 @@ export interface Profile {
   id: string
   email: string
   display_name: string
-  /** シーズンパスの期限。未購入は null */
+  /** 1か月パスの期限。未購入は null */
   pass_until: string | null
 }

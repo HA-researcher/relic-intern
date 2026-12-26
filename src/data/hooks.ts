@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { AnswerInput, PrDraftInput, SeedInput, SeedPatch } from '@/types'
+import type { AnswerInput, ImportedSeed, PrDraftInput, SeedInput, SeedPatch } from '@/types'
 import { repository } from '.'
 
 const SEEDS = ['seeds']
@@ -22,6 +22,11 @@ export const useUpdateSeed = () =>
   useRepositoryMutation((v: { id: string; patch: SeedPatch }) => repository.updateSeed(v.id, v.patch), [SEEDS])
 export const useDeleteSeed = () =>
   useRepositoryMutation((id: string) => repository.deleteSeed(id), [SEEDS, PR_DRAFTS])
+export const useImportSeeds = () =>
+  useRepositoryMutation(
+    (v: { records: ImportedSeed[]; deleteIds: string[] }) => repository.importSeeds(v.records, v.deleteIds),
+    [SEEDS, PR_DRAFTS],
+  )
 export const useCreateAnswer = () =>
   useRepositoryMutation((input: AnswerInput) => repository.createAnswer(input), [SEEDS])
 export const useUpdateAnswer = () =>

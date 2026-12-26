@@ -19,6 +19,7 @@ export function LoginPage() {
       <Button asChild variant="ghost">
         <Link to="/signup">はじめての方は新規登録</Link>
       </Button>
+      <Button asChild variant="ghost"><Link to="/privacy">プライバシーポリシー</Link></Button>
     </main>
   )
 }

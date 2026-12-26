@@ -12,6 +12,7 @@
 ## 守ること
 - **本人の言葉を書き換えない。** `answers.body` は原文のまま保存し、自己PRでも原文のまま引用する。AI が足すのは、つなぎの言葉と構成だけ
 - 画面からのデータの読み書きは `src/data/hooks.ts`、AI は `src/ai/index.ts` の `aiWriter` を通す。画面から localStorage を直接触らない（後で Supabase に差し替えるため）
+- 計測は `src/lib/analytics.ts` の `track` を通す。日記の中身、検索語、ID、名前、メールアドレスは送らない
 - 型は `src/types/index.ts`（DB の列と同じ snake_case）。日付は `src/lib/date.ts` を使う。「今日」は `journalToday()`（朝4時までは前日扱い）
 - 色は `src/index.css` の変数（`bg-card` `text-muted-foreground` `fill-leaf` など）だけを使い、直書きしない。夜テーマが初期値で、昼テーマでも読めること
 - 本人の言葉と日記の文章は `font-note`（鉛筆の字）、それ以外は標準フォント（印刷の字）

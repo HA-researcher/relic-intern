@@ -2,7 +2,10 @@ import type { FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { analyticsAvailable } from '@/lib/analytics'
 import { ignoreComposingEnter } from './ignoreComposingEnter'
+import { InAppBrowserNote } from './InAppBrowserNote'
+import { BETA } from './pass'
 
 export interface AuthValues {
   name: string
@@ -10,7 +13,7 @@ export interface AuthValues {
   password: string
 }
 
-/** ログインと新規登録で共通の入力欄。デモ版なので、空欄でも形式が違っても進める */
+/** ログインと新規登録で共通の入力欄。まだ本物の認証がないので、空欄でも形式が違っても進める */
 export function AuthForm({
   mode,
   onSubmit,
@@ -29,6 +32,7 @@ export function AuthForm({
 
   return (
     <form noValidate onSubmit={submit} onKeyDown={ignoreComposingEnter} className="grid gap-5">
+      <InAppBrowserNote />
       {signingUp && (
         <div className="grid gap-2">
           <Label htmlFor="name">表示名</Label>
@@ -49,7 +53,9 @@ export function AuthForm({
         />
       </div>
       <p className="text-sm leading-relaxed text-muted-foreground">
-        デモ版です。空欄のまま進めます。パスワードは保存しません。
+        {BETA && 'ベータ版のあいだは、すべての機能を無料で使えます。'}
+        記録はこのブラウザの中だけに残り、ブラウザのデータを消すと失われます。空欄のまま進めます。パスワードは保存しません。
+        {analyticsAvailable && '使われ方を知るため Google アナリティクスを使います。書いた内容は送りません。設定で止められます。'}
       </p>
       <Button type="submit" size="lg">
         {signingUp ? '登録してはじめる' : 'ログイン'}

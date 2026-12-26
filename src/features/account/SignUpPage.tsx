@@ -1,14 +1,37 @@
+import type { ReactNode } from 'react'
 import { Link, Navigate } from 'react-router'
 import { useAuth } from '@/app/auth'
+import { OwnWords } from '@/components/OwnWords'
 import { Plant } from '@/components/Plant'
 import { Button } from '@/components/ui/button'
 import type { Stage } from '@/lib/stage'
 import { AuthForm } from './AuthForm'
+import { BETA } from './pass'
 
-const STEPS: { stage: Stage; title: string; text: string }[] = [
-  { stage: 'seed', title: '1日1問に答える', text: '寝る前の1分で、今日の経験を短く書く。' },
-  { stage: 'sprout', title: '経験がタネとして育つ', text: '質問に答えるほど、状況・課題・行動・結果がそろっていく。' },
-  { stage: 'flower', title: '自分の言葉で自己PRになる', text: 'AIは構成を整えるだけ。あなたの言葉は書き換えない。' },
+/** サンプルデータの朝ランのタネ。答えと自己PRで同じ文を使い、言葉が書き換わらないことを見せる */
+const ANSWER = '雨の日は部屋で筋トレに変えて、何もしない日を作らなかった'
+
+const EXAMPLE: { stage: Stage; when: string; content: ReactNode }[] = [
+  { stage: 'seed', when: 'ある夜のメモ', content: <p className="font-note text-lg font-semibold">朝ラン、30日目、雨の日は筋トレ</p> },
+  {
+    stage: 'sprout',
+    when: '次の日の1問',
+    content: (
+      <>
+        <p>あなたは、どう動きましたか？</p>
+        <p className="mt-1 font-note text-lg font-semibold">{ANSWER}</p>
+      </>
+    ),
+  },
+  {
+    stage: 'flower',
+    when: '数か月後の自己PR',
+    content: (
+      <p className="leading-loose">
+        私の強みは、粘り強さです。私は、<OwnWords>「{ANSWER}」</OwnWords>という行動をとりました。
+      </p>
+    ),
+  },
 ]
 
 export function SignUpPage() {
@@ -17,17 +40,20 @@ export function SignUpPage() {
   return (
     <main className="mx-auto grid min-h-dvh w-full max-w-md content-center gap-8 px-5 pt-8 pb-[calc(2rem+env(safe-area-inset-bottom))] md:max-w-4xl md:grid-cols-2 md:items-center md:gap-16">
       <section>
-        <p className="text-sm font-bold text-muted-foreground">タネノート</p>
-        <h1 className="mt-1 text-2xl font-bold">毎日の1分が、自己PRになる</h1>
-        <ol className="mt-6 grid gap-5">
-          {STEPS.map(({ stage, title, text }, i) => (
-            <li key={stage} className="flex items-center gap-4">
-              <Plant stage={stage} className="size-14" />
-              <div>
-                <h2 className="font-bold">
-                  {i + 1}. {title}
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+        <p className="text-sm font-bold text-muted-foreground">タネノート{BETA && ' ベータ版・全機能無料'}</p>
+        <h1 className="mt-1 text-2xl leading-snug font-bold">
+          <span className="inline-block">何もしてない日なんて、</span>
+          <span className="inline-block">なかった。</span>
+        </h1>
+        <p className="mt-3">1日1問、1分。小さな経験が、自分の言葉のまま自己PRになる。</p>
+        <h2 className="mt-6 border-b border-print pb-1 text-sm font-bold">たとえば、朝のランニング</h2>
+        <ol>
+          {EXAMPLE.map(({ stage, when, content }) => (
+            <li key={stage} className="flex items-start gap-4 border-b py-4">
+              <Plant stage={stage} className="size-12 shrink-0" />
+              <div className="min-w-0">
+                <h3 className="mb-1 text-sm text-muted-foreground">{when}</h3>
+                {content}
               </div>
             </li>
           ))}
@@ -38,6 +64,7 @@ export function SignUpPage() {
         <Button asChild variant="ghost">
           <Link to="/login">登録済みの方はログイン</Link>
         </Button>
+        <Button asChild variant="ghost"><Link to="/privacy">プライバシーポリシー</Link></Button>
       </section>
     </main>
   )

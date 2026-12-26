@@ -3,13 +3,12 @@ import { STAGE_LABEL, type Stage } from '@/lib/stage'
 
 const LEAF = 'M0 0C-1-6-6-9-13-8-13-2-7 2 0 0Z'
 
-/** タネの成長段階を表す絵。一覧、カレンダー、達成画面で共通して使う */
-export function Plant({ stage, className }: { stage: Stage; className?: string }) {
+/** 土から上の部分だけ。48×48 の座標で、根元は (24, 36) */
+export function PlantShape({ stage }: { stage: Stage }) {
   const grown = stage !== 'seed'
   const tall = stage === 'bud' || stage === 'flower'
   return (
-    <svg viewBox="0 0 48 48" role="img" aria-label={STAGE_LABEL[stage]} className={cn('size-10 shrink-0', className)}>
-      <path d="M5 43c4-7 11-9 19-9s15 2 19 9Z" className="fill-soil" />
+    <>
       {!grown && <ellipse cx="24" cy="35" rx="5" ry="6.5" transform="rotate(18 24 35)" className="fill-kernel" />}
       {grown && (
         <g className="fill-leaf">
@@ -27,6 +26,16 @@ export function Plant({ stage, className }: { stage: Stage; className?: string }
           <circle r="3" className="fill-kernel" />
         </g>
       )}
+    </>
+  )
+}
+
+/** タネの成長段階を表す絵。一覧、カレンダー、達成画面で共通して使う */
+export function Plant({ stage, className }: { stage: Stage; className?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" role="img" aria-label={STAGE_LABEL[stage]} className={cn('size-10 shrink-0', className)}>
+      <path d="M5 43c4-7 11-9 19-9s15 2 19 9Z" className="fill-soil" />
+      <PlantShape stage={stage} />
     </svg>
   )
 }

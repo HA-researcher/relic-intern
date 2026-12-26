@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useResetData } from '@/data/hooks'
 import { analyticsAllowed, analyticsAvailable, setAnalyticsAllowed } from '@/lib/analytics'
+import { setBgm, useBgm } from '@/lib/bgm'
 import { journalToday } from '@/lib/date'
 import { setScene, useScene, type Season } from '@/lib/scene'
 import { getTheme, setTheme, type Theme } from '@/lib/theme'
@@ -107,6 +108,24 @@ function SceneSection() {
   )
 }
 
+const BGM = [
+  { id: 'on', label: '流す' },
+  { id: 'off', label: '流さない' },
+] as const
+
+function BgmSection() {
+  const on = useBgm()
+  const change = (next: 'on' | 'off') => {
+    setBgm(next === 'on').catch(() => toast.error('音楽を読み込めませんでした。もう一度お試しください。'))
+  }
+  return (
+    <Section title="音楽">
+      <Segments label="音楽" value={on ? 'on' : 'off'} options={BGM} onChange={change} {...WIDE} />
+      <p className="text-sm text-muted-foreground">曲：融合奏</p>
+    </Section>
+  )
+}
+
 function DataSection() {
   const { restoreSamples, clearAll } = useResetData()
   const run = (reset: () => void, message: string) => {
@@ -179,6 +198,7 @@ export function SettingsPage() {
       <ProfileSection />
       <ThemeSection />
       <SceneSection />
+      <BgmSection />
       <Link
         to="/pass"
         className="flex min-h-16 items-center justify-between gap-4 py-6 outline-none hover:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"

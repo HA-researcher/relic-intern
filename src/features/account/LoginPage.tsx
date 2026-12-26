@@ -1,5 +1,6 @@
 import { Link, Navigate } from 'react-router'
 import { useAuth } from '@/app/auth'
+import { BgmButton } from '@/components/BgmButton'
 import { Button } from '@/components/ui/button'
 import { AuthForm } from './AuthForm'
 
@@ -10,7 +11,10 @@ export function LoginPage() {
   return (
     <main className="mx-auto on-meadow flex min-h-dvh w-full max-w-md flex-col gap-6 px-5 pt-10 pb-[calc(2rem+env(safe-area-inset-bottom))]">
       <header>
-        <h1 className="font-note text-4xl font-semibold">タネノート</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="font-note text-4xl font-semibold">タネノート</h1>
+          <BgmButton className="-mr-5" />
+        </div>
         <p className="mt-3">1日1問、1分。書いた言葉が、自己PRになる。</p>
       </header>
       <AuthForm mode="login" onSubmit={({ email, password }) => signIn(email, password)}>

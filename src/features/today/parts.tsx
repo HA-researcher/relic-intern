@@ -6,6 +6,9 @@ import { useSeeds } from '@/data/hooks'
 import { cn } from '@/lib/utils'
 import type { Seed } from '@/types'
 
+/** 風景を、本文の左右の余白まで広げて画面の上に置く */
+export const SCENE = '-mx-5 -mt-6 w-[calc(100%+2.5rem)] md:mx-0 md:mt-0 md:w-full md:rounded-2xl'
+
 /** スマホでは画面の高さいっぱいに広げ、Actions を親指の届く下寄りに置く */
 export function Screen({ children, className }: { children: ReactNode; className?: string }) {
   return (

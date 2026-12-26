@@ -5,20 +5,22 @@ import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { aiWriter } from '@/ai'
 import type { DailyQuestion } from '@/ai/writer'
-import { Plant } from '@/components/Plant'
+import { Landscape } from '@/components/Landscape'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
-import { useCreateAnswer, useCreateSeed, useSeeds } from '@/data/hooks'
+import { useCreateAnswer, useCreateSeed, usePrDrafts, useSeeds } from '@/data/hooks'
 import { formatDate, journalToday } from '@/lib/date'
-import { missingStars, seedTitle } from '@/lib/stage'
+import { missingStars, seedTitle, stageOf } from '@/lib/stage'
+import { cn } from '@/lib/utils'
 import { STARS, type Seed } from '@/types'
 import { hasMemoDraft, readComposer, saveComposer, type AnswerDraft } from './composer'
-import { Actions, LoadError, Loading, Screen } from './parts'
+import { Actions, LoadError, Loading, SCENE, Screen } from './parts'
 import { excerpt } from './words'
 
 export function TodayPage() {
   const { data: seeds, isError, refetch } = useSeeds()
+  const { data: drafts = [] } = usePrDrafts()
   const today = journalToday()
   const [resting, setResting] = useState(() => readComposer().restedOn === today)
   const [saving, setSaving] = useState(false)
@@ -37,7 +39,8 @@ export function TodayPage() {
 
   return (
     <Screen>
-      <p className="text-sm text-muted-foreground">{formatDate(today)}</p>
+      <Landscape stages={seeds.map((s) => stageOf(s, drafts))} className={cn(SCENE, 'h-36 md:h-56')} />
+      <p className="mt-4 text-sm text-muted-foreground">{formatDate(today)}</p>
       {/* 保存中は、達成画面へ移るまで回答欄のままにする */}
       {answered && !saving ? (
         <Answered seeds={seeds} today={today} />
@@ -137,8 +140,8 @@ function Ask({ seeds, today, saving, setSaving, onRest }: {
   const hint = STARS.find((s) => s.id === question.star)?.hint
   return (
     <>
-      <h1 className="mt-1 text-sm font-bold text-primary">今日の1問</h1>
-      <p className="mt-4 text-2xl leading-relaxed font-bold text-balance" id="question" aria-live="polite">
+      <h1 className="text-sm text-muted-foreground">今日の1問</h1>
+      <p className="mt-4 text-2xl leading-relaxed font-bold text-balance md:mt-8 md:text-3xl md:leading-relaxed" id="question" aria-live="polite">
         {question.question}
       </p>
       {source && <p className="mt-2 text-sm text-muted-foreground">{formatDate(source.occurred_on)}のタネから</p>}
@@ -146,7 +149,7 @@ function Ask({ seeds, today, saving, setSaving, onRest }: {
       <Textarea
         aria-labelledby="question"
         aria-describedby="answer-note"
-        className="mt-6 min-h-36 bg-card p-4 font-note text-lg leading-relaxed"
+        className="mt-5 min-h-28 bg-card p-4 font-note text-lg leading-relaxed"
         placeholder={hint}
         value={body}
         disabled={saving}
@@ -155,19 +158,21 @@ function Ask({ seeds, today, saving, setSaving, onRest }: {
       <p id="answer-note" className="mt-2 text-sm text-muted-foreground">
         一言でも大丈夫。あなたの言葉のまま残します。
       </p>
-      <Button variant="ghost" className="mt-2 self-start" disabled={saving || switching} onClick={() => void another(question)}>
-        <Shuffle aria-hidden />
-        別の質問にする
-      </Button>
-
-      <div className="mt-6"><MemoLinks seeds={seeds} /></div>
-      <Actions>
-        <Button size="lg" disabled={!body.trim() || saving || switching} onClick={() => void save(question)}>
-          {saving ? '残しています…' : 'この言葉を残す'}
+      <div className="mt-2 flex flex-wrap justify-between">
+        <Button variant="ghost" disabled={saving || switching} onClick={() => void another(question)}>
+          <Shuffle aria-hidden />
+          別の質問にする
         </Button>
         <Button variant="ghost" disabled={saving} onClick={onRest}>
           <Moon aria-hidden />
           今日は休む
+        </Button>
+      </div>
+
+      <div className="mt-2"><MemoLinks seeds={seeds} /></div>
+      <Actions>
+        <Button size="lg" disabled={!body.trim() || saving || switching} onClick={() => void save(question)}>
+          {saving ? '残しています…' : 'この言葉を残す'}
         </Button>
       </Actions>
     </>
@@ -178,8 +183,7 @@ function Resting({ count, onBack }: { count: number; onBack: () => void }) {
   return (
     <>
       <div className="flex flex-1 flex-col items-center justify-center py-10 text-center">
-        <Plant stage={count ? 'sprout' : 'seed'} className="size-24" />
-        <h1 className="mt-4 text-2xl font-bold">今日はゆっくり休みましょう</h1>
+        <h1 className="text-2xl font-bold">今日はゆっくり休みましょう</h1>
         <p className="mt-2 text-balance text-muted-foreground">
           {count ? `これまでの${count}個のタネは、そのまま残っています。` : '書きたくなった日に、始めれば大丈夫です。'}
         </p>
@@ -197,16 +201,16 @@ function Answered({ seeds, today }: { seeds: Seed[]; today: string }) {
   return (
     <>
       <h1 className="mt-1 text-2xl font-bold">今日の1問に答えました</h1>
-      <ul className="mt-6 space-y-3">
+      <ul className="mt-4 divide-y">
         {answers.map(({ seed, answer }) => (
           <li key={answer.id}>
             <Link
               to={`/seeds/${seed.id}`}
-              className="block rounded-2xl bg-card p-5 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+              className="block py-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <p className="text-sm text-muted-foreground">{answer.question}</p>
-              <p className="mt-2 font-note text-lg leading-relaxed break-words whitespace-pre-wrap">{answer.body}</p>
-              <p className="mt-3 flex items-center gap-1 text-sm text-primary">
+              <p className="mt-2 rounded-xl bg-accent px-4 py-3 font-note text-lg leading-relaxed break-words whitespace-pre-wrap">{answer.body}</p>
+              <p className="mt-2 flex items-center gap-1 text-sm text-muted-foreground">
                 <span className="min-w-0 truncate">{seedTitle(seed)}</span>
                 <ChevronRight aria-hidden className="size-4 shrink-0" />
               </p>
@@ -228,7 +232,7 @@ function MemoLinks({ seeds }: { seeds: Seed[] }) {
   const reviewing = seeds.find((s) => s.id in reviews)
   return (
     <div className="flex flex-col gap-2">
-      <Button asChild variant="outline" className="justify-between">
+      <Button asChild variant="outline" className="justify-between shadow-none">
         <Link to="/memo">
           <span className="flex items-center gap-2">
             <PenLine aria-hidden />
@@ -238,7 +242,7 @@ function MemoLinks({ seeds }: { seeds: Seed[] }) {
         </Link>
       </Button>
       {reviewing && (
-        <Button asChild variant="outline" className="justify-between">
+        <Button asChild variant="outline" className="justify-between shadow-none">
           <Link to={`/seeds/${reviewing.id}/review`}>
             <span className="min-w-0 truncate">確認の途中：{seedTitle(reviewing)}</span>
             <ChevronRight aria-hidden />

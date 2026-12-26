@@ -194,7 +194,7 @@ function Review({ seed }: { seed: Seed }) {
           <ToggleGroupItem
             key={tag}
             value={tag}
-            className="h-11 rounded-full px-4 data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+            className="h-11 rounded-full px-4 shadow-none data-[state=on]:border-foreground data-[state=on]:bg-secondary data-[state=on]:font-bold data-[state=on]:text-secondary-foreground"
           >
             {tag}
           </ToggleGroupItem>
@@ -213,11 +213,11 @@ function Review({ seed }: { seed: Seed }) {
 /** 見比べられるように、本人の言葉を原文のまま出す */
 function SourceWords({ seed }: { seed: Seed }) {
   return (
-    <section aria-labelledby="source" className="mt-6 rounded-2xl bg-muted p-4">
+    <section aria-labelledby="source" className="mt-6">
       <h2 id="source" className="text-sm font-bold text-muted-foreground">あなたが書いた言葉</h2>
-      <p className="mt-2 font-note break-words">{seed.memos.join('、')}</p>
+      <p className="mt-2 rounded-xl bg-accent px-4 py-2 font-note break-words">{seed.memos.join('、')}</p>
       {seed.answers.map((a) => (
-        <p key={a.id} className="mt-2 font-note break-words whitespace-pre-wrap">{a.body}</p>
+        <p key={a.id} className="mt-2 rounded-xl bg-accent px-4 py-2 font-note break-words whitespace-pre-wrap">{a.body}</p>
       ))}
     </section>
   )

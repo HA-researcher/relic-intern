@@ -70,7 +70,7 @@ export function MemoPage() {
       {draft.words.length > 0 && (
         <ul aria-label="追加した単語" className="mt-3 flex flex-wrap gap-2">
           {draft.words.map((word) => (
-            <li key={word} className="flex max-w-full items-center rounded-3xl bg-secondary pl-4 font-note text-secondary-foreground">
+            <li key={word} className="flex max-w-full items-center rounded-3xl bg-accent pl-4 font-note text-accent-foreground">
               <span className="min-w-0 py-2 break-words">{word}</span>
               <Button
                 variant="ghost"
@@ -127,7 +127,7 @@ export function MemoPage() {
             key={id}
             id={`aspect-${id}`}
             value={id}
-            className="h-11 rounded-full px-4 data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+            className="h-11 rounded-full px-4 shadow-none data-[state=on]:border-foreground data-[state=on]:bg-secondary data-[state=on]:font-bold data-[state=on]:text-secondary-foreground"
           >
             {label}
           </ToggleGroupItem>

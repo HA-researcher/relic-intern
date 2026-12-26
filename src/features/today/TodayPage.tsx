@@ -180,7 +180,7 @@ function Resting({ count, onBack }: { count: number; onBack: () => void }) {
       <div className="flex flex-1 flex-col items-center justify-center py-10 text-center">
         <Plant stage={count ? 'sprout' : 'seed'} className="size-24" />
         <h1 className="mt-4 text-2xl font-bold">今日はゆっくり休みましょう</h1>
-        <p className="mt-2 text-muted-foreground">
+        <p className="mt-2 text-balance text-muted-foreground">
           {count ? `これまでの${count}個のタネは、そのまま残っています。` : '書きたくなった日に、始めれば大丈夫です。'}
         </p>
       </div>

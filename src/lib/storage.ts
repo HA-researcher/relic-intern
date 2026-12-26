@@ -1,5 +1,7 @@
 export const STORAGE_KEYS = {
   db: 'tanenote:db',
+  sampleDb: 'tanenote:sample-db',
+  sampleComposer: 'tanenote:sample-composer',
   session: 'tanenote:session',
   theme: 'tanenote:theme',
   analytics: 'tanenote:analytics',

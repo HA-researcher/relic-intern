@@ -13,15 +13,15 @@ const STEPS: CoachStep[] = [
 /** 最初の演出で、花畑の形が見えてくるまで待つ時間。長いと、案内の前に書き始めてしまう */
 const AFTER_OPENING = 2500
 
-/** はじめて開いたときに1度だけ、使い方を案内する。設定から、もう一度見られる */
-export function Guide() {
+/** はじめの1問に答えたあと、次に質問が出たときに1度だけ、使い方を案内する。設定から、もう一度見られる */
+export function Guide({ auto }: { auto: boolean }) {
   const navigate = useNavigate()
   const { guide } = useCopy()
   const asked = useLocation().state?.guide === true
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    if (!asked && isGuideSeen()) return
+    if (!asked && (!auto || isGuideSeen())) return
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     const timer = setTimeout(() => {
       // もう書き始めていたら邪魔をせず、次に開いたときに案内する
@@ -30,7 +30,7 @@ export function Guide() {
       setOpen(true)
     }, asked || still ? 400 : AFTER_OPENING)
     return () => clearTimeout(timer)
-  }, [asked])
+  }, [asked, auto])
 
   if (!open) return null
   const close = () => {

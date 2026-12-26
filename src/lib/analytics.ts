@@ -1,3 +1,4 @@
+import { isSample } from './sample'
 import { readJson, STORAGE_KEYS, writeJson } from './storage'
 
 /**
@@ -92,7 +93,8 @@ export function trackPage(pattern: string) {
 }
 
 export function track<K extends keyof Events>(name: K, ...[params]: Events[K] extends undefined ? [] : [Events[K]]) {
-  if (!active()) return
+  // 見本での操作は、本人の記録として数えない
+  if (!active() || isSample()) return
   start()
   gtag('event', name, params ?? {})
 }

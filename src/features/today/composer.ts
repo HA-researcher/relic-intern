@@ -1,5 +1,6 @@
 import type { DailyQuestion, Reflection } from '@/ai/writer'
-import { readJson, STORAGE_KEYS, writeJson } from '@/lib/storage'
+import { composerKey } from '@/lib/sample'
+import { readJson, writeJson } from '@/lib/storage'
 import type { Mode } from '@/lib/mode'
 import type { Aspect } from '@/types'
 
@@ -31,11 +32,11 @@ interface Composer {
   restedOn?: string
 }
 
-export const readComposer = () => readJson<Composer>(STORAGE_KEYS.composer) ?? {}
+export const readComposer = () => readJson<Composer>(composerKey()) ?? {}
 
 /** undefined を渡した項目は消える */
 export const saveComposer = (patch: Partial<Composer>) =>
-  writeJson(STORAGE_KEYS.composer, { ...readComposer(), ...patch })
+  writeJson(composerKey(), { ...readComposer(), ...patch })
 
 export function saveReview(seedId: string, draft: ReviewDraft | undefined) {
   const { [seedId]: _, ...others } = readComposer().reviews ?? {}

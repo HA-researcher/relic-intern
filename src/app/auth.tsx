@@ -12,6 +12,15 @@ interface Auth {
   updateProfile(patch: Partial<Pick<Profile, 'display_name' | 'pass_until'>>): Promise<void>
 }
 
+/** このブラウザで一度も始めていない人。ログアウトした人は含まない */
+export const isNewcomer = () => {
+  try {
+    return localStorage.getItem(STORAGE_KEYS.session) === null
+  } catch {
+    return false
+  }
+}
+
 const AuthContext = createContext<Auth | null>(null)
 
 /** 見た目だけの認証。どんな入力でも通り、パスワードはどこにも保存しない。後で supabase.auth に差し替える */

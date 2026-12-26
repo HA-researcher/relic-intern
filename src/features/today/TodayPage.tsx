@@ -6,12 +6,13 @@ import { aiWriter } from '@/ai'
 import type { DailyQuestion } from '@/ai/writer'
 import { BgmButton } from '@/components/BgmButton'
 import { LoadError, Loading } from '@/components/LoadState'
+import { InAppBrowserNote } from '@/features/account/InAppBrowserNote'
 import { useFlyWords } from '@/components/meadow/meadowContext'
 import { RuledTextarea } from '@/components/RuledTextarea'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useCreateAnswer, useCreateSeed, useSeeds } from '@/data/hooks'
-import { track } from '@/lib/analytics'
+import { analyticsAvailable, track } from '@/lib/analytics'
 import { useCopy } from '@/lib/copy'
 import { formatDate, journalToday } from '@/lib/date'
 import { useMode } from '@/lib/mode'
@@ -52,7 +53,7 @@ export function TodayPage() {
       ) : (
         <Ask seeds={seeds} today={today} saving={saving} setSaving={setSaving} onRest={() => rest(true)} />
       )}
-      {!saving && <Guide />}
+      {!saving && <Guide auto={seeds.length > 0 && !answered} />}
     </Screen>
   )
 }
@@ -79,6 +80,7 @@ function Ask({ seeds, today, saving, setSaving, onRest }: {
   const createAnswer = useCreateAnswer()
   const [draft, setDraft] = useState(() => readComposer().answer)
   const [switching, setSwitching] = useState(false)
+  const [newcomer] = useState(seeds.length === 0)
 
   // 前の日や、モードを切り替える前の書きかけは、文章があるときだけ引き継ぐ
   const fresh = draft?.date === today && (draft.mode ?? 'job') === mode
@@ -150,7 +152,12 @@ function Ask({ seeds, today, saving, setSaving, onRest }: {
   const hint = question.hint ?? STARS.find((s) => s.id === question.star)?.hint
   return (
     <>
-      <h1 className="sr-only">今日の1問</h1>
+      <h1 className={newcomer ? 'mt-3 font-note text-2xl font-semibold' : 'sr-only'}>
+        {newcomer
+          ? <><span className="inline-block">何もしてない日なんて、</span><span className="inline-block">なかった。</span></>
+          : '今日の1問'}
+      </h1>
+      {newcomer && <InAppBrowserNote compact />}
       <div data-guide="question" className="mt-5">
         <p className="text-xl leading-relaxed font-bold [word-break:auto-phrase] md:text-2xl md:leading-relaxed" id="question" aria-live="polite">
           {question.question}
@@ -180,9 +187,21 @@ function Ask({ seeds, today, saving, setSaving, onRest }: {
         <Button size="lg" disabled={!body.trim() || saving || switching} onClick={() => void save(question)}>
           {saving ? '残しています…' : 'この言葉を残す'}
         </Button>
-        <MemoLinks seeds={seeds} />
+        {/* 保存中にタネが1つ増えても、花が咲く画面へ移るまで差し替えない */}
+        {newcomer ? <FirstNote /> : <MemoLinks seeds={seeds} />}
       </Actions>
     </>
+  )
+}
+
+/** 登録画面を通らずに始めた人へ、書く前に知らせておくこと */
+function FirstNote() {
+  return (
+    <p className="mt-1 text-sm leading-relaxed">
+      記録は、このブラウザの中だけに残ります。
+      {analyticsAvailable && '使われ方を Google アナリティクスで計測しますが、書いた内容は送りません。設定で止められます。'}
+      <Link to="/privacy" className="inline-flex min-h-11 items-center underline decoration-print underline-offset-[6px]">プライバシーポリシー</Link>
+    </p>
   )
 }
 

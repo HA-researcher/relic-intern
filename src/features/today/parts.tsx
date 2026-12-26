@@ -22,7 +22,7 @@ export function PageStrip({ left, right }: { left: ReactNode; right: ReactNode }
  */
 export function Screen({ children, meadow }: { children: ReactNode; meadow?: boolean }) {
   return (
-    <div className={cn('flex min-h-[calc(100dvh-6.5rem-env(safe-area-inset-bottom))] flex-col', meadow ? 'on-meadow md:min-h-[calc(100dvh-5rem)]' : 'md:min-h-0')}>
+    <div className={cn('flex min-h-[calc(100dvh-6.5rem-var(--bar,0px)-env(safe-area-inset-bottom))] flex-col', meadow ? 'on-meadow md:min-h-[calc(100dvh-5rem-var(--bar,0px))]' : 'md:min-h-0')}>
       {children}
     </div>
   )

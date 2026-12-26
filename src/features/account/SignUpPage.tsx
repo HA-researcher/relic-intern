@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, Navigate } from 'react-router'
-import { useAuth } from '@/app/auth'
+import { isNewcomer, useAuth } from '@/app/auth'
 import { OwnWords } from '@/components/OwnWords'
 import { Plant } from '@/components/Plant'
 import { Button } from '@/components/ui/button'
@@ -53,7 +53,8 @@ export function SignUpPage() {
   const { profile, signUp } = useAuth()
   const copy = useCopy()
   const example = EXAMPLE[useMode()]
-  if (profile) return <Navigate to="/" replace />
+  // はじめての人は、登録より先に1問に答えてもらう
+  if (profile || isNewcomer()) return <Navigate to="/" replace />
   return (
     <main className="mx-auto grid min-h-dvh w-full max-w-md content-center gap-8 px-5 pt-8 pb-[calc(2rem+env(safe-area-inset-bottom))] md:max-w-4xl md:grid-cols-2 md:items-center md:gap-16">
       <section>

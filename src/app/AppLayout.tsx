@@ -1,7 +1,11 @@
-import { Navigate, NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { useEffect } from 'react'
+import { Navigate, NavLink, Outlet, ScrollRestoration, useNavigate } from 'react-router'
+import { Button } from '@/components/ui/button'
+import { useSampleData } from '@/data/hooks'
 import { useCopy } from '@/lib/copy'
+import { useSample } from '@/lib/sample'
 import { cn } from '@/lib/utils'
-import { useAuth } from './auth'
+import { isNewcomer, useAuth } from './auth'
 
 const nav = (pr: string) => [
   { to: '/', label: '今日' },
@@ -10,11 +14,41 @@ const nav = (pr: string) => [
   { to: '/settings', label: '設定' },
 ]
 
+/** はじめての人は、登録画面を通さずゲストとして始める。まず1問に答えてもらうため */
+function StartAsGuest() {
+  const { signUp } = useAuth()
+  useEffect(() => {
+    if (isNewcomer()) void signUp('', '', '')
+  }, [signUp])
+  return null
+}
+
+function SampleBar() {
+  const navigate = useNavigate()
+  const { closeSample } = useSampleData()
+  return (
+    <aside aria-label="見本の花畑" className="mb-4 flex h-11 items-center justify-between gap-4 border-b border-print text-sm">
+      <p>見本です。書いても残りません。</p>
+      <Button
+        variant="ghost"
+        className="px-0"
+        onClick={() => {
+          closeSample()
+          void navigate('/')
+        }}
+      >
+        自分の花畑に戻る
+      </Button>
+    </aside>
+  )
+}
+
 /** ログイン後の枠。スマホは親指で届く下タブ、PC は左メニュー */
 export function AppLayout() {
   const { profile } = useAuth()
   const copy = useCopy()
-  if (!profile) return <Navigate to="/login" replace />
+  const sample = useSample()
+  if (!profile) return isNewcomer() ? <StartAsGuest /> : <Navigate to="/login" replace />
   return (
     <div className="min-h-dvh md:pl-56">
       <nav
@@ -42,8 +76,10 @@ export function AppLayout() {
           ))}
         </ul>
       </nav>
-      <main className="mx-auto w-full max-w-3xl px-5 pt-6 pb-[calc(5rem+env(safe-area-inset-bottom))] md:px-8 md:py-10">
-        <Outlet />
+      <main className={cn(sample && '[--bar:3.75rem]', 'mx-auto w-full max-w-3xl px-5 pt-6 pb-[calc(5rem+env(safe-area-inset-bottom))] md:px-8 md:py-10')}>
+        {sample && <SampleBar />}
+        {/* 切り替えたら、書きかけの入力などを引き継がない */}
+        <Outlet key={String(sample)} />
       </main>
       <ScrollRestoration />
     </div>

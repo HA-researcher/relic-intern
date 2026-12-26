@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { Plant } from '@/components/Plant'
+import { SampleButton } from '@/components/SampleButton'
 import { Button } from '@/components/ui/button'
 import { formatDate, formatMonth, fromDateKey } from '@/lib/date'
 import type { Seed } from '@/types'
@@ -34,6 +35,7 @@ export function WordsList({ seeds }: { seeds: Seed[] }) {
         <p className="font-bold">まだ言葉はありません</p>
         <p className="text-muted-foreground">今日の1問に答えると、ここに残ります。</p>
         <Button asChild size="lg"><Link to="/">今日の1問に答える</Link></Button>
+        <SampleButton variant="ghost" />
       </div>
     )
 

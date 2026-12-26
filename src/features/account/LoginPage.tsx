@@ -1,5 +1,5 @@
 import { Link, Navigate } from 'react-router'
-import { useAuth } from '@/app/auth'
+import { isNewcomer, useAuth } from '@/app/auth'
 import { BgmButton } from '@/components/BgmButton'
 import { Button } from '@/components/ui/button'
 import { useCopy } from '@/lib/copy'
@@ -21,7 +21,7 @@ export function LoginPage() {
       </header>
       <AuthForm mode="login" onSubmit={({ email, password }) => signIn(email, password)}>
         <Button asChild variant="ghost">
-          <Link to="/signup">はじめての方は新規登録</Link>
+          <Link to="/signup">{isNewcomer() ? 'はじめての方は、1問に答えてみる' : 'はじめての方は新規登録'}</Link>
         </Button>
         <Button asChild variant="ghost"><Link to="/privacy">プライバシーポリシー</Link></Button>
       </AuthForm>

@@ -44,13 +44,13 @@ export const useUpdatePrDraft = () =>
 export const useDeletePrDraft = () =>
   useRepositoryMutation((id: string) => repository.deletePrDraft(id), [PR_DRAFTS])
 
-/** デモ用: データをまるごと入れ替える */
-export function useResetData() {
+/** データをまるごと入れ替える */
+export function useSampleData() {
   const client = useQueryClient()
   const run = (replace: () => void) => () => {
     replace()
     // 無効化だけだと、消したはずのタネが再取得まで一瞬見えるので、キャッシュごと初期化する
     void client.resetQueries()
   }
-  return { restoreSamples: run(demoData.restoreSamples), clearAll: run(demoData.clearAll) }
+  return { openSample: run(demoData.openSample), closeSample: run(demoData.closeSample), clearAll: run(demoData.clearAll) }
 }

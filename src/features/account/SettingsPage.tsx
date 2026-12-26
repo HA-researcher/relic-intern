@@ -5,16 +5,18 @@ import { toast } from 'sonner'
 import { useAuth } from '@/app/auth'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { SEASONS } from '@/components/meadow/themes'
+import { SampleButton } from '@/components/SampleButton'
 import { Segments } from '@/components/Segments'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { useResetData } from '@/data/hooks'
+import { useSampleData } from '@/data/hooks'
 import { analyticsAllowed, analyticsAvailable, setAnalyticsAllowed } from '@/lib/analytics'
 import { setBgm, useBgm } from '@/lib/bgm'
 import { journalToday } from '@/lib/date'
 import { setMode, useMode, type Mode } from '@/lib/mode'
+import { useSample } from '@/lib/sample'
 import { setScene, useScene, type Season } from '@/lib/scene'
 import { getTheme, setTheme, type Theme } from '@/lib/theme'
 import { ignoreComposingEnter } from './ignoreComposingEnter'
@@ -144,7 +146,7 @@ function BgmSection() {
 }
 
 function DataSection() {
-  const { restoreSamples, clearAll } = useResetData()
+  const { clearAll } = useSampleData()
   const run = (reset: () => void, message: string) => {
     reset()
     toast.success(message)
@@ -153,14 +155,7 @@ function DataSection() {
     <Section title="データの保存場所">
       <p className="text-sm text-muted-foreground">タネと下書きは、このブラウザの中だけに保存されています。</p>
       <div className="grid gap-3 sm:grid-cols-2">
-        <ConfirmDialog
-          title="サンプルデータに戻しますか？"
-          description="自分で書いたタネと下書きは消えて、サンプルに置き換わります。元には戻せません。"
-          action="サンプルに戻す"
-          onConfirm={() => run(restoreSamples, 'サンプルデータに戻しました')}
-        >
-          <Button variant="outline" className="h-12">サンプルデータに戻す</Button>
-        </ConfirmDialog>
+        <SampleButton variant="outline" className="h-12" />
         <ConfirmDialog
           title="データを空にしますか？"
           description="すべてのタネと下書きが消えます。元には戻せません。"
@@ -208,6 +203,7 @@ function TransferSection() {
 
 export function SettingsPage() {
   const { profile, signOut } = useAuth()
+  const sample = useSample()
   const passUntil = profile?.pass_until ?? null
   return (
     <div className="divide-y">
@@ -229,12 +225,12 @@ export function SettingsPage() {
         </span>
         <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
       </Link>
-      <TransferSection />
+      {!sample && <TransferSection />}
       <Section title="使い方">
         <Button asChild variant="outline" className="h-12"><Link to="/" state={{ guide: true }}>使い方をもう一度見る</Link></Button>
       </Section>
       {analyticsAvailable && <AnalyticsSection />}
-      <DataSection />
+      {!sample && <DataSection />}
       <div className="grid gap-2 pt-6">
         <Button variant="outline" className="h-12" onClick={() => void signOut()}>
           ログアウト

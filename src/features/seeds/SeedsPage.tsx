@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router'
 import { LoadError, Loading } from '@/components/LoadState'
+import { SampleButton } from '@/components/SampleButton'
 import { Segments } from '@/components/Segments'
 import { Button } from '@/components/ui/button'
 import { usePrDrafts, useSeeds } from '@/data/hooks'
@@ -60,6 +61,7 @@ export function SeedsPage() {
         <Notice title="最初のタネを植えましょう" text="1日1問に答えると、ここに経験が貯まっていきます。">
           <Button asChild size="lg" className="w-full sm:w-auto"><Link to="/">今日の1問に答える</Link></Button>
           <Button asChild variant="ghost"><Link to="/import">書き出した記録を取り込む</Link></Button>
+          <SampleButton variant="ghost" />
         </Notice>
       ) : (
         <>

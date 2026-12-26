@@ -48,7 +48,7 @@ export const COPY: Record<Mode, Copy> = {
     tagsHeading: 'この日の自分に近いものに○',
     planted: ({ stage, isToday, flowers }) => {
       const day = isToday ? '今日' : 'この日'
-      if (stage === 'flower') return { title: `${day}の言葉が、花になりました`, next: `花畑に、${flowers}輪咲いています。` }
+      if (stage === 'flower') return { title: `${day}の言葉が、花になりました`, next: flowers === 1 ? 'あなたの花畑の、最初の1輪です。' : `花畑に、${flowers}輪咲いています。` }
       if (stage === 'seed') return { title: `${day}のことが、タネになりました`, next: '文章にすると、つぼみになります。' }
       return { title: `${day}のことが、つぼみになりました`, next: 'タネの画面でひとこと書き足すと、花が咲きます。' }
     },

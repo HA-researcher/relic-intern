@@ -1,4 +1,5 @@
 import { journalToday } from '@/lib/date'
+import { composerKey, dbKey, notifySample } from '@/lib/sample'
 import { readJson, STORAGE_KEYS, writeJson } from '@/lib/storage'
 import type { Answer, PrDraft, Seed } from '@/types'
 import type { Repository } from './repository'
@@ -19,17 +20,14 @@ interface Db {
 export const DEMO_USER_ID = 'demo-user'
 
 function load(): Db {
-  const db = readJson<Db>(STORAGE_KEYS.db)
-  if (db) return db
-  const sample = createSampleData(DEMO_USER_ID, journalToday())
-  writeJson(STORAGE_KEYS.db, sample)
-  return sample
+  // はじめての人の花畑は空。最初の1輪を、自分の言葉で咲かせる
+  return readJson<Db>(dbKey()) ?? { seeds: [], prDrafts: [] }
 }
 
 function change<T>(fn: (db: Db) => T): T {
   const db = load()
   const result = fn(db)
-  writeJson(STORAGE_KEYS.db, db)
+  writeJson(dbKey(), db)
   return result
 }
 
@@ -123,14 +121,20 @@ export const localRepository: Repository = {
   },
 }
 
-/** データを入れ替えるときは、書きかけの入力も一緒に消す */
-function replaceAll(db: Db) {
-  writeJson(STORAGE_KEYS.db, db)
-  localStorage.removeItem(STORAGE_KEYS.composer)
-}
-
-/** デモ用: 設定画面から呼ぶ */
+/** 設定と見本の画面から、hooks を通して呼ぶ */
 export const demoData = {
-  restoreSamples: () => replaceAll(createSampleData(DEMO_USER_ID, journalToday())),
-  clearAll: () => replaceAll({ seeds: [], prDrafts: [] }),
+  /** 書きかけの入力も一緒に消す */
+  clearAll() {
+    writeJson(dbKey(), { seeds: [], prDrafts: [] })
+    localStorage.removeItem(composerKey())
+  },
+  openSample() {
+    writeJson(STORAGE_KEYS.sampleDb, createSampleData(DEMO_USER_ID, journalToday()))
+    notifySample()
+  },
+  closeSample() {
+    localStorage.removeItem(STORAGE_KEYS.sampleDb)
+    localStorage.removeItem(STORAGE_KEYS.sampleComposer)
+    notifySample()
+  },
 }

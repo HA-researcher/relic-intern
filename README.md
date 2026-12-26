@@ -24,7 +24,7 @@ npm run dev
 3. 「設定」で「就活」モードにし、「自己PR」→「下書きを作る」で「粘り強さ」に○を付け、タネを選ぶ
 4. 蛍光ペンの部分が本人の言葉のまま残った、STAR 形式の下書きができる
 
-最初の状態に戻すには、「設定」の「サンプルデータに戻す」を押します。
+先に「設定」の「見本の花畑を見る」を押すと、サンプルの記録で試せます。自分の記録は変わりません。「自分の花畑に戻る」を押すと、見本に書いたものは消えます。
 
 ## 2つのモード
 
@@ -90,9 +90,9 @@ npm run dev
 
 1. GA4 で「ウェブ」のデータストリームを作り、**拡張計測機能をオフ**にする（オンのままだと、検索語の入った URL が自動で送られるおそれがある）
 2. Vercel の Environment Variables（Production だけ）に `VITE_GA_ID` として測定 ID（`G-` で始まる）を入れ、デプロイし直す
-3. TikTok に貼る URL に、動画ごとの印を付ける: `/signup?utm_source=tiktok&utm_medium=social&utm_campaign=launch&utm_content=a`
+3. TikTok に貼る URL に、動画ごとの印を付ける（はじめての人には、登録画面ではなく今日の1問が出る）: `/signup?utm_source=tiktok&utm_medium=social&utm_campaign=launch&utm_content=a`
 
-送る内容は `src/lib/analytics.ts` の `Events` と画面の種類だけ。日記の中身、検索語、タネの ID、名前、メールアドレスは送らない。`VITE_GA_ID` がなければ何も読み込まない。
+送る内容は `src/lib/analytics.ts` の `Events` と画面の種類だけ。日記の中身、検索語、タネの ID、名前、メールアドレスは送らない。`VITE_GA_ID` がなければ何も読み込まない。`sign_up` は、はじめての人がゲストとして始めたときに送る。見本での操作は送らない。
 
 ## Supabase への接続
 

@@ -2,14 +2,13 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Plant } from '@/components/Plant'
 import { Button } from '@/components/ui/button'
 import { formatDate, formatMonth, fromDateKey, journalToday, monthCells, toDateKey } from '@/lib/date'
-import { stageOf, type Stage } from '@/lib/stage'
+import { GROWTH, stageOf } from '@/lib/stage'
 import { cn } from '@/lib/utils'
 import type { PrDraft, Seed } from '@/types'
 import { groupByDate } from './seedFilter'
 import { SeedRows } from './SeedRows'
 
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土']
-const GROWTH: Stage[] = ['seed', 'sprout', 'bud', 'flower']
 
 interface Props {
   seeds: Seed[]
@@ -75,7 +74,7 @@ export function SeedCalendar({ seeds, drafts, month: monthParam, day, onChange }
                 </div>
               )
             // 複数ある日は、いちばん育っているタネの絵で表す
-            const best = items.map((s) => ({ id: s.id, stage: stageOf(s, drafts) })).sort((a, b) => GROWTH.indexOf(b.stage) - GROWTH.indexOf(a.stage))[0]
+            const best = items.map((s) => ({ id: s.id, stage: stageOf(s, drafts) })).sort((a, b) => GROWTH[b.stage] - GROWTH[a.stage])[0]
             return (
               <button
                 key={date}

@@ -1,4 +1,5 @@
-import type { Stage } from '@/lib/stage'
+import type { Season } from '@/lib/scene'
+import { GROWTH, type Stage } from '@/lib/stage'
 import {
   alpha,
   blend,
@@ -13,14 +14,16 @@ import {
   multiply,
   plantHeight,
   random,
-  rgb,
   smooth,
   stem,
   TAU,
   type G,
 } from './draw'
-import { FALLING, kindOf, LIGHT, PALETTE, type FlowerType, type Kind, type Season } from './palette'
-import { CLOUDS, moonAt, paintCloud, paintSky, type View } from './sky'
+import { gather, textDots, turn } from './grains'
+import { layOut, type FieldFlower, type Layout } from './layout'
+import { makeLightLayers, shine, type LightLayers } from './light'
+import { FALLING, kindOf, LIGHT, PALETTE, type FlowerType, type Kind } from './palette'
+import { CLOUDS, paintCloud, paintSky, type View } from './sky'
 
 export interface PlantInput {
   id: string
@@ -52,20 +55,6 @@ interface Slot {
   height: number
   lean: number
 }
-interface Grass {
-  x: number
-  h: number
-  k: number
-  lean: number
-}
-interface FieldFlower extends Grass {
-  pick: number
-  r: number
-  variant: number
-  side: number
-}
-
-const GROWTH: Record<Stage, number> = { seed: 0, sprout: 1, bud: 2, flower: 3 }
 const GROW_SECONDS = 3.1
 const GATHER_SECONDS = 5.6
 const TURN_SECONDS = 4.4
@@ -110,23 +99,14 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
   let gathered = Infinity
   const pointer = { x: -1e3, y: -1e3, push: 0, last: 0 }
 
-  let field: FieldFlower[] = []
-  let blades: Grass[][] = []
-  let blurred: { x: number; y: number; r: number; pick: number; variant: number }[] = []
-  let stars: { x: number; y: number; phase: number; b: number; big: boolean }[] = []
-  let stones: { x: number; y: number; r: number; light: boolean }[] = []
-  let noise = new Float32Array(0)
-  let turnDelay = new Float32Array(0)
-  let gatherDelay = new Float32Array(0)
+  let layout: Layout
   let image: ImageData
   const skies = new Map<string, ReturnType<typeof paintSky>>()
   const sprites = new Map<string, HTMLCanvasElement>()
   const farLayers = new Map<string, { canvas: HTMLCanvasElement; g: G; at: number }>()
   let now: [HTMLCanvasElement, G]
   let before: [HTMLCanvasElement, G]
-  let lit: [HTMLCanvasElement, G]
-  let shape: [HTMLCanvasElement, G]
-  let edge: [HTMLCanvasElement, G]
+  let layers: LightLayers
 
   const n = (s: Scene): 0 | 1 => (s.night ? 1 : 0)
   const cached = <T>(map: Map<string, T>, key: string, make: () => T) => {
@@ -134,7 +114,7 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
     if (v === undefined) map.set(key, (v = make()))
     return v
   }
-  const skyOf = (s: Scene) => cached(skies, `${s.season}${n(s)}`, () => paintSky(view, s.season, n(s), noise))
+  const skyOf = (s: Scene) => cached(skies, `${s.season}${n(s)}`, () => paintSky(view, s.season, n(s), layout.noise))
   const cloudOf = (i: number, s: Scene) =>
     cached(sprites, `cloud${i}${s.season}${n(s)}`, () => paintCloud(view, i, s.season, n(s)))
   const flowerOf = (type: FlowerType, r: number, c: string, tip: string, variant: number) =>
@@ -160,73 +140,11 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
   const surface = (x: number) => view.ground + (Math.sin((x / view.w) * 7 + 1) * 1.6 + Math.sin((x / view.w) * 19) * 0.8) * view.u
 
   function build() {
-    const { w, h, ground, u, portrait } = view
     skies.clear()
     sprites.clear()
     farLayers.clear()
     R = random(42)
-    const count = Math.round(w / u / 5.4)
-    field = Array.from({ length: count }, (_, i) => {
-      const depth = R()
-      const x = ((i + R()) / count) * 1.06 - 0.03
-      const side = Math.abs(x - 0.5) * 2
-      return {
-        depth,
-        x: x * w,
-        h:
-          (0.13 + 0.14 * R() * R() + 0.22 * side * side * R() + 0.05 * depth + (R() > 0.86 ? 0.11 * R() : 0)) *
-          ground *
-          (portrait ? 0.95 : 1.1),
-        k: R(),
-        lean: (R() - 0.5) * 0.3,
-        pick: (R() * 6) | 0,
-        r: (4 + depth * 5 + (depth > 0.5 && R() > 0.72 ? 3 + R() * 5 : 0)) * u,
-        variant: (R() * 4) | 0,
-        side: R() > 0.5 ? 1 : -1,
-      }
-    }).sort((a, b) => a.depth - b.depth)
-    blades = [
-      [0.24, 0.8],
-      [0.19, 0.75],
-      [0.125, 0.7],
-      [0.05, 0.6],
-    ].map(([tall, dense]) =>
-      Array.from({ length: Math.round((w / u) * dense) }, () => ({
-        x: R() * w * 1.06 - w * 0.03,
-        h: ground * tall * (0.45 + R() * 0.75),
-        k: R(),
-        lean: (R() - 0.5) * 0.55,
-      })),
-    )
-    const near = Math.max(5, (w / u / 85) | 0)
-    blurred = Array.from({ length: near }, (_, i) => ({
-      x: portrait ? (i % 2 ? w * (0.98 + R() * 0.04) : w * (R() * 0.04 - 0.03)) : w * (0.62 + ((i + R()) / near) * 0.42),
-      y: ground * (portrait ? 0.84 + R() * 0.1 : 0.88 + R() * 0.1),
-      r: (11 + R() * 9) * u,
-      pick: (R() * 3) | 0,
-      variant: (R() * 4) | 0,
-    }))
-    stars = Array.from({ length: ((w * ground) / 1300) | 0 }, () => ({
-      x: (R() * w) | 0,
-      y: (Math.pow(R(), 1.4) * ground * 0.78) | 0,
-      phase: R() * TAU,
-      b: 0.3 + R() * 0.7,
-      big: R() > 0.92,
-    }))
-    stones = Array.from({ length: ((w * (h - ground)) / (260 * u * u)) | 0 }, () => ({
-      x: R() * w,
-      y: ground + (6 + R() * R() * 150) * u,
-      r: (0.5 + R() * R() * 1.8) * u,
-      light: R() > 0.45,
-    }))
-    noise = new Float32Array(w * h).map(() => R())
-    turnDelay = new Float32Array(w * h)
-    gatherDelay = new Float32Array(w * h)
-    for (let y = 0, o = 0; y < h; y++)
-      for (let x = 0; x < w; x++, o++) {
-        turnDelay[o] = (x / w) * 2.1 + (1 - y / h) * 0.5 + noise[o] * 0.9
-        gatherDelay[o] = (1 - y / h) * 1.5 + Math.abs(x / w - 0.5) * 0.7 + noise[o] * 1.1
-      }
+    layout = layOut(view, R)
   }
 
   /* 1枚を描く */
@@ -241,7 +159,7 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
   }
   const grass = (g: G, layer: number, width: number, color: string) => {
     g.beginPath()
-    for (const b of blades[layer]) {
+    for (const b of layout.blades[layer]) {
       const y = surface(b.x) + 1
       const a = b.lean + wind(b.x, b.k) * 2 + pushAt(b.x, y - b.h * 0.8) * 0.8
       g.moveTo(b.x, y)
@@ -350,84 +268,13 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
     })
   }
 
-  /** 植物の層をその場の光で塗り直して重ねる。上は空の光、根元は草の影、縁は月や太陽の光 */
-  function shine(g: G, s: Scene, depth = 1) {
-    const { w, h, ground, u, portrait } = view
-    const l = LIGHT[s.season][n(s)]
-    const sky = PALETTE[s.season].sky[n(s)]
-    const [L, M, E] = [lit, shape, edge]
-    const [lx, ly] = s.night ? moonAt(view) : [w * 0.36, ground * 0.7]
-    M[1].globalCompositeOperation = 'copy'
-    M[1].drawImage(L[0], 0, 0)
-
-    E[1].globalCompositeOperation = 'copy'
-    E[1].drawImage(L[0], 0, 0)
-    E[1].globalCompositeOperation = 'destination-out'
-    const o = Math.max(1, Math.round(1.5 * u))
-    for (const [a, b, d] of [
-      [0, lx, -1],
-      [lx, w, 1],
-    ]) {
-      E[1].save()
-      E[1].beginPath()
-      E[1].rect(a, 0, b - a, h)
-      E[1].clip()
-      E[1].drawImage(M[0], d * o, s.night ? o : (o * 0.6) | 0)
-      E[1].restore()
-    }
-    E[1].globalCompositeOperation = 'source-in'
-    const r = E[1].createRadialGradient(lx, ly, 0, lx, ly, Math.max(w, h) * 0.62)
-    r.addColorStop(0, alpha(l.rim, 1))
-    r.addColorStop(0.45, alpha(l.rim, 0.6))
-    r.addColorStop(1, alpha(l.rim, 0.12))
-    E[1].fillStyle = r
-    E[1].fillRect(0, 0, w, h)
-
-    const c = L[1]
-    const wash = (mode: GlobalCompositeOperation, fill: string | CanvasGradient) => {
-      c.globalCompositeOperation = mode
-      c.fillStyle = fill
-      c.fillRect(0, 0, w, h)
-    }
-    const down = c.createLinearGradient(0, ground * 0.52, 0, ground)
-    down.addColorStop(0, l.top)
-    down.addColorStop(0.5, blend(l.top, l.base, s.night ? 0.28 : 0.16))
-    down.addColorStop(1, blend(l.top, l.base, depth))
-    wash('multiply', down)
-    wash('source-over', alpha(l.air, l.airAlpha))
-    const lamp = c.createRadialGradient(lx, ly, 0, lx, ly, Math.max(w, h) * 0.5)
-    lamp.addColorStop(0, alpha(l.rim, s.night ? 0.5 : 0.4))
-    lamp.addColorStop(1, alpha(l.rim, 0))
-    wash('soft-light', lamp)
-    // 地平線の明かりが、花びらを透けてくる
-    const through = c.createRadialGradient(
-      w * 0.36,
-      ground * 0.8,
-      0,
-      w * 0.36,
-      ground * 0.8,
-      Math.max(w * 0.6, ground * (portrait ? 0.55 : 0.5)),
-    )
-    const horizon = blend(sky[3], sky[2], 0.35)
-    through.addColorStop(0, alpha(horizon, s.night ? 0.24 : 0.1))
-    through.addColorStop(1, alpha(horizon, s.night ? 0.06 : 0))
-    wash('screen', through)
-    c.globalAlpha = l.rimAlpha
-    c.drawImage(E[0], 0, 0)
-    c.globalAlpha = 1
-    c.globalCompositeOperation = 'destination-in'
-    c.drawImage(M[0], 0, 0)
-    c.globalCompositeOperation = 'source-over'
-    g.drawImage(L[0], 0, 0)
-  }
-
   function far(g: G, s: Scene) {
     const t = PALETTE[s.season]
     const G4 = t.grass[n(s)]
     g.globalAlpha = 1
     g.drawImage(skyOf(s).canvas, 0, 0)
     if (s.night)
-      for (const q of stars) {
+      for (const q of layout.stars) {
         const v = clamp(q.b * (0.55 + 0.45 * Math.sin(time * 1.7 + q.phase)) * (1 - (q.y / view.ground) * 0.8))
         g.fillStyle = `rgba(255,250,232,${v})`
         g.fillRect(q.x, q.y, 1, 1)
@@ -450,7 +297,7 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
     veil(g, 0.76, G4[0], 0.75)
     grass(g, 0, 1, blend(G4[0], t.sky[n(s)][3], 0.35))
     veil(g, 0.86, G4[1], 0.6)
-    field.slice(0, field.length >> 1).forEach((m) => fieldFlower(g, m, s, true))
+    layout.field.slice(0, layout.field.length >> 1).forEach((m) => fieldFlower(g, m, s, true))
   }
 
   function soil(g: G, s: Scene) {
@@ -470,7 +317,7 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
     q.addColorStop(1, deep)
     g.fillStyle = q
     g.fill()
-    for (const p of stones) {
+    for (const p of layout.stones) {
       g.fillStyle = p.light ? alpha(blend(top, '#ffffff', 0.35), 0.34) : alpha(deep, 0.6)
       g.fillRect(p.x | 0, p.y | 0, Math.max(1, p.r * 1.6), Math.max(1, p.r))
     }
@@ -543,25 +390,26 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
         if (a > 0) glow(g, ...p.tip, p.kind.radius * u * 1.8, blend(p.kind.color, l.top, 0.5), a, 0.5)
       }
 
-    lit[1].clearRect(0, 0, w, h)
-    lit[1].lineCap = 'round'
-    field.slice(field.length >> 1).forEach((m) => fieldFlower(lit[1], m, s, false))
+    const plantLayer = layers.lit[1]
+    plantLayer.clearRect(0, 0, w, h)
+    plantLayer.lineCap = 'round'
+    layout.field.slice(layout.field.length >> 1).forEach((m) => fieldFlower(plantLayer, m, s, false))
     // 芽は小さいので、手前の草に隠れないよう最後に描く
     const [small, tall] = [plants.filter((p) => p.growth < 1.5), plants.filter((p) => p.growth >= 1.5)]
-    tall.forEach((p) => ownPlant(lit[1], p, s))
-    shine(g, s)
+    tall.forEach((p) => ownPlant(plantLayer, p, s))
+    shine(g, layers, view, s.season, n(s))
     veil(g, 0.88, G4[2], 0.35)
     grass(g, 2, 1.5, G4[2])
     if (small.some((p) => p.growth > 0)) {
-      lit[1].clearRect(0, 0, w, h)
-      small.forEach((p) => ownPlant(lit[1], p, s))
+      plantLayer.clearRect(0, 0, w, h)
+      small.forEach((p) => ownPlant(plantLayer, p, s))
       for (const p of small) glow(g, p.tip[0], p.tip[1], 26 * u, '#fff3c0', 0.5 * clamp(p.growth), 0.4)
-      shine(g, s, 0.45)
+      shine(g, layers, view, s.season, n(s), 0.45)
     }
     small.forEach((p) => p.growth <= 0 && (p.tip = [p.slot.x * w, view.ground + 14 * u]))
 
     g.globalAlpha = 0.8
-    for (const b of blurred) {
+    for (const b of layout.blurred) {
       const [type, c, tip = c] = t.field[[0, 2, s.season === 2 ? 0 : 1][b.pick]]
       if (!isFlower(type)) continue
       const tone = (v: string) => blend(multiply(v, l.top), l.air, l.airAlpha)
@@ -729,72 +577,6 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
     }
   }
 
-  /* 粒の動き */
-
-  /** 空の中へ、粒が集まって景色になる */
-  function gather(to: Uint32Array, from: Uint32Array) {
-    const { w, h } = view
-    const sky = skyOf(scene).pixels
-    const fade = smooth(clamp(gathered / 2.2))
-    const [r0, g0, b0] = rgb(scene.night ? '#0c1230' : '#f4f1e4')
-    for (let i = 0; i < to.length; i++) {
-      const c = sky[i]
-      to[i] =
-        (0xff000000 |
-          (lerp(b0, (c >> 16) & 255, fade) << 16) |
-          (lerp(g0, (c >> 8) & 255, fade) << 8) |
-          lerp(r0, c & 255, fade)) >>>
-        0
-    }
-    // 土は最初から見せる。上に載る文字とボタンを、演出のあいだも読めるようにする
-    const above = (view.ground + 6 * view.u) * w
-    const reach = Math.max(w, h) * 0.75
-    for (let i = 0; i < to.length; i++) {
-      const c = from[i]
-      if (i > above) {
-        to[i] = c
-        continue
-      }
-      const k = sky[i]
-      if (
-        Math.abs((c & 255) - (k & 255)) +
-          Math.abs(((c >> 8) & 255) - ((k >> 8) & 255)) +
-          Math.abs(((c >> 16) & 255) - ((k >> 16) & 255)) <
-        14
-      )
-        continue
-      const r = noise[i]
-      const e = clamp((gathered - gatherDelay[i]) / 2.2)
-      if (e <= 0 && r > 0.16) continue
-      const q = 1 - e * e * e * (e * (e * 6 - 15) + 10)
-      if (q < 0.004) {
-        to[i] = c
-        continue
-      }
-      const x = i % w
-      const y = (i / w) | 0
-      const a = r * 61 + q * 2.2 + gathered * 0.08
-      const d = (0.15 + ((r * 977) % 1) * 0.7) * reach
-      const X = (x + (w / 2 + Math.cos(a) * d - x) * q) | 0
-      const Y = (y + (h * 0.48 + Math.sin(a) * d * 0.6 - y) * q) | 0
-      if (X >= 0 && Y >= 0 && X < w && Y < h) to[Y * w + X] = c
-    }
-  }
-  /** 左から右へ、1粒ずつ次の季節に入れ替わる */
-  function turn(to: Uint32Array, from: Uint32Array, next: Uint32Array) {
-    const { w, u } = view
-    for (let i = 0; i < to.length; i++) to[i] = turned > turnDelay[i] + 0.55 ? next[i] : from[i]
-    for (let i = 0; i < to.length; i++) {
-      const t = (turned - turnDelay[i]) / 1.1
-      if (t <= 0 || t >= 1 || noise[i] < 0.62) continue
-      const y = (i / w) | 0
-      const lift = Math.sin(t * Math.PI)
-      const X = ((i % w) + lift * (8 + noise[i] * 30) * u) | 0
-      const Y = (y - lift * ((noise[i] * 997) % 1) * 26 * u) | 0
-      if (X < w && Y >= 0) to[Y * w + X] = t < 0.5 ? from[i] : next[i]
-    }
-  }
-
   function step(dt: number) {
     tick++
     time += dt
@@ -821,11 +603,11 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
     draw(now[1], scene)
     const read = (g: G) => new Uint32Array(g.getImageData(0, 0, w, h).data.buffer)
     if (gathered < GATHER_SECONDS) {
-      gather(new Uint32Array(image.data.buffer), read(now[1]))
+      gather(new Uint32Array(image.data.buffer), read(now[1]), skyOf(scene).pixels, scene.night, view, layout, gathered)
       out.putImageData(image, 0, 0)
     } else if (turned < TURN_SECONDS) {
       draw(before[1], previous)
-      turn(new Uint32Array(image.data.buffer), read(before[1]), read(now[1]))
+      turn(new Uint32Array(image.data.buffer), read(before[1]), read(now[1]), view, layout, turned)
       out.putImageData(image, 0, 0)
     } else out.drawImage(now[0], 0, 0)
   }
@@ -889,9 +671,7 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
       image = out.createImageData(w, h)
       now = makeCanvas(w, h, true)
       before = makeCanvas(w, h, true)
-      lit = makeCanvas(w, h)
-      shape = makeCanvas(w, h)
-      edge = makeCanvas(w, h)
+      layers = makeLightLayers(w, h)
       build()
       scatter()
       turned = Infinity
@@ -950,29 +730,7 @@ export function createMeadow(canvas: HTMLCanvasElement, still: boolean) {
     /** 入力欄の文字を粒に変えて、植物へ飛ばす */
     fly(field: HTMLTextAreaElement, text: string, id: string) {
       if (still || !view.w) return
-      const box = field.getBoundingClientRect()
-      const style = getComputedStyle(field)
-      const [x0, y0] = toCanvas(box.left + parseFloat(style.paddingLeft), box.top)
-      const z = view.w / canvas.getBoundingClientRect().width
-      const line = parseFloat(style.lineHeight) * z
-      const width = field.clientWidth * z - 8 * z
-      const [c, g] = makeCanvas(view.w, Math.max(1, box.height * z), true)
-      g.font = `${style.fontWeight} ${parseFloat(style.fontSize) * z}px ${style.fontFamily}`
-      g.textBaseline = 'middle'
-      let row = ''
-      let rows = 0
-      const put = () => {
-        g.fillText(row, x0, (rows++ + 0.5) * line)
-        row = ''
-      }
-      for (const ch of text) {
-        if (ch === '\n' || g.measureText(row + ch).width > width) put()
-        if (ch !== '\n') row += ch
-      }
-      put()
-      const data = g.getImageData(0, 0, c.width, c.height).data
-      const dots: [number, number][] = []
-      for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 70) dots.push([(i / 4) % c.width, ((i / 4 / c.width) | 0) + y0])
+      const { dots, x0, width } = textDots(field, text, view.w, canvas.getBoundingClientRect().width, toCanvas)
       // 長い文章でも、粒の数は増やしすぎない
       const each = Math.min(2, 4000 / Math.max(1, dots.length))
       for (const [x, y] of dots)

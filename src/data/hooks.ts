@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { AnswerInput, ImportedSeed, PrDraftInput, SeedInput, SeedPatch } from '@/types'
 import { repository } from '.'
+import { demoData } from './localRepository'
 
 const SEEDS = ['seeds']
 const PR_DRAFTS = ['pr_drafts']
@@ -42,3 +43,14 @@ export const useUpdatePrDraft = () =>
   )
 export const useDeletePrDraft = () =>
   useRepositoryMutation((id: string) => repository.deletePrDraft(id), [PR_DRAFTS])
+
+/** デモ用: データをまるごと入れ替える */
+export function useResetData() {
+  const client = useQueryClient()
+  const run = (replace: () => void) => () => {
+    replace()
+    // 無効化だけだと、消したはずのタネが再取得まで一瞬見えるので、キャッシュごと初期化する
+    void client.resetQueries()
+  }
+  return { restoreSamples: run(demoData.restoreSamples), clearAll: run(demoData.clearAll) }
+}

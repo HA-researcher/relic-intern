@@ -3,9 +3,9 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { ChipItem } from '@/components/ChipItem'
+import { RuledTextarea } from '@/components/RuledTextarea'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup } from '@/components/ui/toggle-group'
 import { useCreateSeed } from '@/data/hooks'
 import { track } from '@/lib/analytics'
@@ -89,10 +89,10 @@ export function MemoPage() {
         </ul>
       )}
       <div className="mt-3 flex items-end gap-2">
-        <Textarea
+        <RuledTextarea
           id="memo-input"
           rows={1}
-          className="ruled min-h-10 rounded-none border-0 px-1 py-0 font-note text-lg font-semibold"
+          className="min-h-10 font-note text-lg font-semibold"
           placeholder="カフェバイト、新人に教えた"
           aria-describedby={noWords ? 'memo-hint memo-error' : 'memo-hint'}
           aria-invalid={noWords}

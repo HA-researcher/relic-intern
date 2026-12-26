@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { OwnWords } from '@/components/OwnWords'
+import { RuledTextarea } from '@/components/RuledTextarea'
 import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
 import { useCreateAnswer, useUpdateAnswer } from '@/data/hooks'
 import { track } from '@/lib/analytics'
 import { journalToday } from '@/lib/date'
@@ -73,12 +73,12 @@ export function StarSlot({ seedId, star, answer }: Props) {
             if (draft.trim() && !saving) save(draft)
           }}
         >
-          <Textarea
+          <RuledTextarea
             autoFocus
             aria-label={`${star.label}の回答`}
             aria-describedby={id}
             placeholder="話すときの言葉のままで大丈夫です"
-            className="ruled min-h-20 rounded-none border-0 px-1 py-0 font-note text-xl font-semibold"
+            className="min-h-20 font-note text-xl font-semibold"
             value={draft}
             disabled={saving}
             onChange={(e) => setDraft(e.target.value)}

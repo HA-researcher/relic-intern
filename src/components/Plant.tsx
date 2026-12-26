@@ -1,10 +1,9 @@
-import { STAGE_LABEL, type Stage } from '@/lib/stage'
+import { GROWTH, STAGE_LABEL, type Stage } from '@/lib/stage'
 import { cn } from '@/lib/utils'
 import { drawPlant, drawSeed, makeCanvas } from './meadow/draw'
 import { kindOf, KINDS, PALETTE, type Kind } from './meadow/palette'
 
 const SIZE = 192
-const GROWTH: Record<Stage, number> = { seed: 0, sprout: 1, bud: 2, flower: 3 }
 const drawn = new Map<string, string>()
 
 /** 花畑と同じ描き方で、1本だけを土の断面に植えた絵 */

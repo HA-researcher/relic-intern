@@ -1,28 +1,20 @@
 import { ChevronLeft } from 'lucide-react'
-import { useId, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
-import { aiWriter } from '@/ai'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { LoadError, Loading } from '@/components/LoadState'
 import { OwnWords } from '@/components/OwnWords'
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
-  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
-} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
 import { useDeletePrDraft, usePrDrafts, useSeeds, useUpdatePrDraft } from '@/data/hooks'
+import { copyText } from '@/lib/copyText'
 import { seedTitle } from '@/lib/stage'
 import { cn, countChars } from '@/lib/utils'
-import {
-  PR_KIND_LABEL, STARS, STYLE_LABEL,
-  type PrConditions, type PrDraft, type PrSection, type PrSectionRole, type Seed,
-} from '@/types'
-import { ConditionFields, StarGap } from './parts'
-import { joinSections, sourceSeed, splitQuotes, unusedAnswers } from './quotes'
-
-const roleLabel = (role: PrSectionRole) =>
-  role === 'opening' ? '書き出し' : role === 'closing' ? '結び' : STARS.find((s) => s.id === role)!.label
+import { PR_KIND_LABEL, STYLE_LABEL, type PrDraft, type Seed } from '@/types'
+import { joinSections, roleLabel, sourceSeed, splitQuotes, unusedAnswers } from './quotes'
+import { RemakePanel } from './RemakePanel'
+import { SectionEditor } from './SectionEditor'
+import { UsedSeeds } from './UsedSeeds'
 
 export function PrDetailPage() {
   const { id } = useParams()
@@ -84,14 +76,11 @@ function DraftView({ draft, seeds, onDelete }: { draft: PrDraft; seeds: Seed[]; 
     }
   }
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text)
-      toast.success('全文をコピーしました')
-    } catch {
-      toast.error('コピーできませんでした。文章を長押しして選んでください。')
-    }
-  }
+  const copy = () =>
+    copyText(text, {
+      done: '全文をコピーしました',
+      failed: 'コピーできませんでした。文章を長押しして選んでください。',
+    })
 
   return (
     <>
@@ -176,7 +165,15 @@ function DraftView({ draft, seeds, onDelete }: { draft: PrDraft; seeds: Seed[]; 
               <Button variant="outline" disabled={seeds.length === 0} onClick={() => setRemaking(true)}>
                 作り直す
               </Button>
-              <DeleteButton onDelete={onDelete} />
+              <ConfirmDialog
+                title="この下書きを削除しますか？"
+                description="削除した下書きは元に戻せません。使ったタネは残ります。"
+                action="削除する"
+                outline
+                onConfirm={onDelete}
+              >
+                <Button variant="outline" className="text-destructive hover:text-destructive">削除する</Button>
+              </ConfirmDialog>
             </div>
           </div>
         )
@@ -184,137 +181,5 @@ function DraftView({ draft, seeds, onDelete }: { draft: PrDraft; seeds: Seed[]; 
 
       <UsedSeeds draft={draft} seeds={seeds} />
     </>
-  )
-}
-
-function SectionEditor({ section, otherLength, limit, removable, saving, onCancel, onSave }: {
-  section: PrSection
-  otherLength: number
-  limit: number
-  removable: boolean
-  saving: boolean
-  onCancel: () => void
-  onSave: (value: string) => void
-}) {
-  const id = useId()
-  const [value, setValue] = useState(section.text)
-  const total = otherLength + countChars(value)
-  const blank = !value.trim()
-  return (
-    <section className="grid gap-3 py-4">
-      <label htmlFor={id} className="text-sm font-bold text-muted-foreground">{roleLabel(section.role)}</label>
-      <Textarea id={id} autoFocus value={value} onChange={(e) => setValue(e.target.value)} className="min-h-32 leading-relaxed" />
-      <p className={cn('text-sm text-muted-foreground', total > limit && 'font-bold text-destructive')}>
-        {blank && removable ? '空のまま保存すると、この段落を消します' : `全体で ${total} / ${limit}字`}
-      </p>
-      <div className="flex justify-end gap-3">
-        <Button variant="ghost" onClick={onCancel}>やめる</Button>
-        <Button disabled={saving || (blank && !removable)} onClick={() => onSave(value)}>保存する</Button>
-      </div>
-    </section>
-  )
-}
-
-function RemakePanel({ draft, seeds, onClose }: { draft: PrDraft; seeds: Seed[]; onClose: () => void }) {
-  const update = useUpdatePrDraft()
-  const attempt = useRef(0)
-  const [busy, setBusy] = useState(false)
-  const [conditions, setConditions] = useState<PrConditions>({
-    kind: draft.kind,
-    target_length: draft.target_length,
-    strength: draft.strength,
-    target_company: draft.target_company,
-    writing_style: draft.writing_style,
-  })
-
-  const remake = async () => {
-    setBusy(true)
-    try {
-      const next = { ...conditions, target_company: conditions.target_company?.trim() || null }
-      const before = joinSections(draft.sections)
-      let sections = await aiWriter.writePr(seeds, next, ++attempt.current)
-      // 何回目の作り直しかは保存していないので、いまと同じ文章になったらもう一度だけ作る
-      if (joinSections(sections) === before) sections = await aiWriter.writePr(seeds, next, ++attempt.current)
-      await update.mutateAsync({ id: draft.id, patch: { ...next, sections } })
-      toast.success('下書きを作り直しました')
-      onClose()
-      window.scrollTo({ top: 0 })
-    } catch {
-      toast.error('作り直せませんでした。いまの下書きはそのまま残っています。')
-      setBusy(false)
-    }
-  }
-
-  return (
-    <section className="mt-6 grid gap-5 border border-print p-4">
-      <div>
-        <h2 className="text-lg font-bold">条件を決めて作り直す</h2>
-        <p className="mt-1 text-sm text-muted-foreground">いまの文章は、直したところも含めて新しい文章に置きかわります。</p>
-      </div>
-      <ConditionFields value={conditions} onChange={setConditions} />
-      <div className="grid gap-3">
-        <Button size="lg" disabled={busy} onClick={remake}>{busy ? '作り直しています…' : 'この条件で作り直す'}</Button>
-        <Button variant="ghost" disabled={busy} onClick={onClose}>やめる</Button>
-      </div>
-    </section>
-  )
-}
-
-function DeleteButton({ onDelete }: { onDelete: () => void }) {
-  return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="outline" className="text-destructive hover:text-destructive">
-          削除する
-        </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>この下書きを削除しますか？</AlertDialogTitle>
-          <AlertDialogDescription>削除した下書きは元に戻せません。使ったタネは残ります。</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>やめる</AlertDialogCancel>
-          <AlertDialogAction variant="outline" className="text-destructive hover:text-destructive" onClick={onDelete}>
-            削除する
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  )
-}
-
-function UsedSeeds({ draft, seeds }: { draft: PrDraft; seeds: Seed[] }) {
-  return (
-    <section className="mt-10">
-      <h2 className="text-lg font-bold">使ったタネ</h2>
-      {seeds.length === 0 && (
-        <p className="mt-2 text-sm text-muted-foreground">使ったタネは削除されています。文章は残りますが、作り直しはできません。</p>
-      )}
-      <ul className="mt-3 divide-y border-y">
-        {seeds.map((seed) => {
-          const unused = unusedAnswers(seed, draft)
-          return (
-            <li key={seed.id} className="py-3">
-              <Link
-                to={`/seeds/${seed.id}`}
-                className="flex min-h-11 items-center rounded-md font-bold underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                {seedTitle(seed)}
-              </Link>
-              {unused.length > 0 && (
-                <div className="pb-2 text-sm">
-                  <p className="text-muted-foreground">この下書きに入っていない言葉</p>
-                  <ul className="mt-1 grid gap-1 leading-loose">
-                    {unused.map((a) => <li key={a.id} className="whitespace-pre-wrap"><OwnWords>{a.body}</OwnWords></li>)}
-                  </ul>
-                </div>
-              )}
-              <StarGap seed={seed} />
-            </li>
-          )
-        })}
-      </ul>
-    </section>
   )
 }

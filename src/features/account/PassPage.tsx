@@ -1,7 +1,8 @@
-import { ArrowLeft, Check, Minus } from 'lucide-react'
+import { Check, Minus } from 'lucide-react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { useAuth } from '@/app/auth'
+import { PageHeader } from '@/components/PageHeader'
 import { Plant } from '@/components/Plant'
 import { Button } from '@/components/ui/button'
 import { track } from '@/lib/analytics'
@@ -42,20 +43,13 @@ export function PassPage() {
 
   return (
     <div className="grid gap-6">
-      <header>
-        <Button asChild variant="ghost" className="-ml-4 text-muted-foreground">
-          <Link to="/settings">
-            <ArrowLeft aria-hidden />
-            設定
-          </Link>
-        </Button>
-        <h1 className="mt-2 text-2xl font-bold">{BETA ? 'ベータ版は、全機能無料' : '1か月パス'}</h1>
+      <PageHeader back={{ to: '/settings', label: '設定' }} title={BETA ? 'ベータ版は、全機能無料' : '1か月パス'}>
         <p className="mt-2 leading-relaxed text-muted-foreground">
           {BETA
             ? 'ベータ版で書いた記録は、無料で製品版へ移せるようにします。'
             : '記録はずっと無料。自己PRを書く時期だけ、パスを使う。'}
         </p>
-      </header>
+      </PageHeader>
 
       {BETA && (
         <div>

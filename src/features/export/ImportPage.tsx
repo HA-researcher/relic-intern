@@ -1,23 +1,13 @@
-import { ArrowLeft } from 'lucide-react'
 import { useRef, useState, type ChangeEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { LoadError, Loading } from '@/components/LoadState'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog'
+import { PageHeader } from '@/components/PageHeader'
+import { RuledTextarea } from '@/components/RuledTextarea'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
 import { useImportSeeds, useSeeds } from '@/data/hooks'
 import { track } from '@/lib/analytics'
 import { formatDate } from '@/lib/date'
@@ -31,18 +21,11 @@ export function ImportPage() {
   if (!seeds) return <Loading />
   return (
     <div className="grid gap-6">
-      <header>
-        <Button asChild variant="ghost" className="-ml-4 text-muted-foreground">
-          <Link to="/seeds">
-            <ArrowLeft aria-hidden />
-            タネ
-          </Link>
-        </Button>
-        <h1 className="mt-2 text-2xl font-bold">記録を取り込む</h1>
+      <PageHeader back={{ to: '/seeds', label: 'タネ' }} title="記録を取り込む">
         <p className="mt-2 leading-relaxed">
           書き出した記録や、AI に整理してもらった記録を読み込みます。
         </p>
-      </header>
+      </PageHeader>
       <ImportForm seeds={seeds} />
     </div>
   )
@@ -100,12 +83,12 @@ function ImportForm({ seeds }: { seeds: Seed[] }) {
     <>
       <div className="grid gap-2">
         <Label htmlFor="records">書き出した文章か、AI の返事を貼る</Label>
-        <Textarea
+        <RuledTextarea
           id="records"
           value={text}
           disabled={busy}
           onChange={(e) => change(e.target.value)}
-          className="ruled max-h-60 min-h-30 rounded-none border-0 px-1 py-0"
+          className="max-h-60 min-h-30"
         />
         <input ref={fileInput} type="file" aria-label="記録のファイル" className="hidden" onChange={(e) => void openFile(e)} />
         <Button variant="outline" className="h-12" disabled={busy} onClick={() => fileInput.current?.click()}>
@@ -173,21 +156,14 @@ function ImportForm({ seeds }: { seeds: Seed[] }) {
       )}
 
       {removing.length > 0 ? (
-        <AlertDialog>
-          <AlertDialogTrigger asChild><Button size="lg" disabled={busy}>{action}</Button></AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>{removing.length}件の記録を消しますか？</AlertDialogTitle>
-              <AlertDialogDescription>
-                消した記録は元に戻せません。自己PRの下書きは残ります。
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>やめる</AlertDialogCancel>
-              <AlertDialogAction variant="destructive" onClick={() => void run()}>{action}</AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <ConfirmDialog
+          title={`${removing.length}件の記録を消しますか？`}
+          description="消した記録は元に戻せません。自己PRの下書きは残ります。"
+          action={action}
+          onConfirm={() => void run()}
+        >
+          <Button size="lg" disabled={busy}>{action}</Button>
+        </ConfirmDialog>
       ) : (
         <Button size="lg" disabled={busy || added.length === 0} onClick={() => void run()}>{action}</Button>
       )}

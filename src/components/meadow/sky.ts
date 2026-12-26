@@ -1,5 +1,6 @@
+import type { Season } from '@/lib/scene'
 import { alpha, blend, clamp, glow, lerp, makeCanvas, random, TAU } from './draw'
-import { PALETTE, type Season } from './palette'
+import { PALETTE } from './palette'
 
 export interface View {
   w: number

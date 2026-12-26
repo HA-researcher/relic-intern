@@ -63,6 +63,7 @@ export function SignUpPage() {
         <Button asChild variant="ghost">
           <Link to="/login">登録済みの方はログイン</Link>
         </Button>
+        <Button asChild variant="ghost"><Link to="/privacy">プライバシーポリシー</Link></Button>
       </section>
     </main>
   )

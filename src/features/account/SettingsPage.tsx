@@ -230,6 +230,7 @@ export function SettingsPage() {
         <p className="text-center text-sm text-muted-foreground">
           タネと下書きは残ります。表示名とパスは、デモ版では元に戻ります。
         </p>
+        <Button asChild variant="ghost"><Link to="/privacy">プライバシーポリシー</Link></Button>
       </div>
     </div>
   )

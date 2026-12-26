@@ -33,6 +33,7 @@ npm run dev
 | `/memo` | 単語でメモする |
 | `/seeds/:id/review` | 文章を確認する |
 | `/seeds/:id/planted` | 達成画面 |
+| `/privacy` | プライバシーポリシー（下書き。運営者などは公開前に記入） |
 | `/seeds` | タネの一覧、カレンダー、検索 |
 | `/seeds/:id` | タネの詳細 |
 | `/pr` | 自己PR、ガクチカの下書き一覧 |
@@ -81,4 +82,5 @@ npm run dev
 1. 上の表のテーブルを作り、本人の行だけ読み書きできるように RLS を設定する
 2. `src/data/repository.ts` と同じ形の実装を作り、`src/data/index.ts` で差し替える
 3. `src/app/auth.tsx` の中身を `supabase.auth` に置き換える
-4. AI は、API キーを隠すため Supabase Edge Functions で呼び、`src/ai/index.ts` で差し替える。本人の回答を書き換えない約束（`src/ai/writer.ts`）を守る
+4. データの置き場所と渡す相手が変わるので、`src/features/account/PrivacyPage.tsx` を直す
+5. AI は、API キーを隠すため Supabase Edge Functions で呼び、`src/ai/index.ts` で差し替える。本人の回答を書き換えない約束（`src/ai/writer.ts`）を守る

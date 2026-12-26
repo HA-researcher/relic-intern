@@ -6,6 +6,7 @@ import { Plant } from '@/components/Plant'
 import { Button } from '@/components/ui/button'
 import type { Stage } from '@/lib/stage'
 import { AuthForm } from './AuthForm'
+import { BETA } from './pass'
 
 /** サンプルデータの朝ランのタネ。答えと自己PRで同じ文を使い、言葉が書き換わらないことを見せる */
 const ANSWER = '雨の日は部屋で筋トレに変えて、何もしない日を作らなかった'
@@ -39,7 +40,7 @@ export function SignUpPage() {
   return (
     <main className="mx-auto grid min-h-dvh w-full max-w-md content-center gap-8 px-5 pt-8 pb-[calc(2rem+env(safe-area-inset-bottom))] md:max-w-4xl md:grid-cols-2 md:items-center md:gap-16">
       <section>
-        <p className="text-sm font-bold text-muted-foreground">タネノート</p>
+        <p className="text-sm font-bold text-muted-foreground">タネノート{BETA && ' ベータ版・全機能無料'}</p>
         <h1 className="mt-1 text-2xl leading-snug font-bold">
           <span className="inline-block">何もしてない日なんて、</span>
           <span className="inline-block">なかった。</span>

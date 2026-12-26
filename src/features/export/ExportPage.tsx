@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup } from '@/components/ui/toggle-group'
 import { useSeeds } from '@/data/hooks'
-import { isPassActive, PASS_MONTHS, PASS_PRICE } from '@/features/account/pass'
+import { BETA, canUsePaid, PASS_MONTHS, PASS_PRICE } from '@/features/account/pass'
 import { track } from '@/lib/analytics'
 import { journalToday } from '@/lib/date'
 import type { Seed } from '@/types'
@@ -47,7 +47,7 @@ export function ExportPage() {
           <p>書き出せるタネが、まだありません。</p>
           <Button asChild size="lg"><Link to="/">今日の1問に答える</Link></Button>
         </>
-      ) : isPassActive(profile?.pass_until ?? null, journalToday()) ? (
+      ) : canUsePaid(profile?.pass_until ?? null, journalToday()) ? (
         <ExportForm seeds={seeds} />
       ) : (
         <Locked seeds={seeds} />
@@ -130,7 +130,7 @@ function ExportForm({ seeds }: { seeds: Seed[] }) {
         <p className="leading-relaxed">
           {purpose === 'tidy'
             ? 'AI の返事は「記録を取り込む」に貼ります。消す記録は、そこで自分で選べます。'
-            : '新しい端末の「記録を取り込む」で読み込みます。自己PRの下書きとパスは引き継がれません。'}
+            : `新しい端末の「記録を取り込む」で読み込みます。${BETA ? '製品版が出たら、同じ方法で記録を移せます。自己PRの下書きは' : '自己PRの下書きとパスは'}引き継がれません。`}
           <Link to="/import" className="ml-1 inline-flex min-h-11 items-center underline decoration-print underline-offset-[6px]">記録を取り込む</Link>
         </p>
       )}

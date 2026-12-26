@@ -6,7 +6,7 @@ import { Plant } from '@/components/Plant'
 import { Button } from '@/components/ui/button'
 import { track } from '@/lib/analytics'
 import { journalToday } from '@/lib/date'
-import { formatPassUntil, isPassActive, PASS_MONTHS, PASS_PRICE, passUntilFrom } from './pass'
+import { BETA, formatPassUntil, isPassActive, PASS_MONTHS, PASS_PRICE, passUntilFrom } from './pass'
 
 const FEATURES = [
   { label: '1日1問と単語メモ', free: true },
@@ -49,11 +49,23 @@ export function PassPage() {
             設定
           </Link>
         </Button>
-        <h1 className="mt-2 text-2xl font-bold">1か月パス</h1>
+        <h1 className="mt-2 text-2xl font-bold">{BETA ? 'ベータ版は、全機能無料' : '1か月パス'}</h1>
         <p className="mt-2 leading-relaxed text-muted-foreground">
-          記録はずっと無料。自己PRを書く時期だけ、パスを使う。
+          {BETA
+            ? 'ベータ版で書いた記録は、無料で製品版へ移せるようにします。'
+            : '記録はずっと無料。自己PRを書く時期だけ、パスを使う。'}
         </p>
       </header>
+
+      {BETA && (
+        <div>
+          <Button asChild variant="outline" className="h-12 w-full"><Link to="/export">記録を書き出す</Link></Button>
+          <h2 className="mt-8 font-bold">製品版の予定</h2>
+          <p className="mt-2 leading-relaxed">
+            記録は無料のまま。自己PRを書く時期だけ、{PASS_MONTHS}か月{PASS_PRICE}のパスを使う形を考えています。
+          </p>
+        </div>
+      )}
 
       <table className="w-full">
         <caption className="sr-only">無料とパスでできることの比較</caption>
@@ -75,7 +87,7 @@ export function PassPage() {
         </tbody>
       </table>
 
-      <section aria-label="購入" className="grid gap-4 border border-print p-5">
+      {!BETA && <section aria-label="購入" className="grid gap-4 border border-print p-5">
         {active ? (
           <>
             <div role="status" className="flex items-center gap-4">
@@ -102,9 +114,9 @@ export function PassPage() {
           </>
         )}
         <p className="text-sm text-muted-foreground">
-          これはデモ版です。決済は行われず、料金はかかりません。パスがなくても、下書きの作成を試せます。
+          まだ決済は行われず、料金はかかりません。パスがなくても、下書きの作成を試せます。
         </p>
-      </section>
+      </section>}
     </div>
   )
 }

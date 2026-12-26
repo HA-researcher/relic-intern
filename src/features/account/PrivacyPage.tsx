@@ -23,7 +23,7 @@ function List({ items }: { items: string[] }) {
 }
 
 /**
- * いまのデモ版の動きに合わせた下書き。
+ * いまのベータ版の動きに合わせた下書き。
  * Supabase、本物の AI、決済につないだら、預かる情報と渡す相手が変わるので必ず直す。
  */
 export function PrivacyPage() {

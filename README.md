@@ -40,9 +40,9 @@ npm run dev
 | `/pr/new` | 下書きを作る |
 | `/pr/:id` | 下書きの確認、編集、コピー |
 | `/settings` | 設定 |
-| `/export` | 記録を Markdown で書き出す（パスが必要） |
+| `/export` | 記録を Markdown で書き出す（ベータ版は無料） |
 | `/import` | 書き出した記録や、AI が整理した記録を取り込む（無料） |
-| `/pass` | 1か月パス（500円の仮説、自動更新なし、決済なし） |
+| `/pass` | ベータ版の案内と、製品版の料金の予定（1か月500円の仮説） |
 
 設計の資料: [ビジュアルの方針](docs/DESIGN.md)、[作業分担の記録](docs/WORK_PLAN.md)
 
@@ -66,6 +66,12 @@ npm run dev
 | `answers` | 1日1問への回答。STAR のどれか1つに対応し、本人の言葉を原文のまま持つ |
 | `pr_drafts` | 自己PR、ガクチカの下書きと作成条件。本文は STAR の段落ごと |
 | `pr_draft_seeds` | 下書きに使ったタネ（いまは `pr_drafts.seed_ids` で代用） |
+
+## ベータ版から製品版へ
+
+- ベータ版のあいだは `src/features/account/pass.ts` の `BETA` を `true` にし、全機能を無料にする
+- 記録は公開先の URL ごとにブラウザへ保存される。**ベータ版を終えても、書き出しが終わるまで同じ URL で公開し続ける**
+- 製品版は `/export` の形式を取り込めるようにする（`src/features/export/parse.ts`）。自己PRの下書きは含まれない
 
 ## アクセス解析（Google アナリティクス）
 

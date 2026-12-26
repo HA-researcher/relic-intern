@@ -24,7 +24,7 @@ import { analyticsAllowed, analyticsAvailable, setAnalyticsAllowed } from '@/lib
 import { journalToday } from '@/lib/date'
 import { getTheme, setTheme, type Theme } from '@/lib/theme'
 import { ignoreComposingEnter } from './ignoreComposingEnter'
-import { formatPassUntil, isPassActive } from './pass'
+import { BETA, formatPassUntil, isPassActive } from './pass'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   const id = useId()
@@ -140,7 +140,7 @@ function DataSection() {
     toast.success(message)
   }
   return (
-    <Section title="デモのデータ">
+    <Section title="データの保存場所">
       <p className="text-sm text-muted-foreground">タネと下書きは、このブラウザの中だけに保存されています。</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <ConfirmButton
@@ -213,9 +213,9 @@ export function SettingsPage() {
         className="flex min-h-16 items-center justify-between gap-4 py-6 outline-none hover:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
         <span>
-          <span className="block font-bold">1か月パス</span>
+          <span className="block font-bold">{BETA ? 'ベータ版' : '1か月パス'}</span>
           <span className="mt-1 block text-sm text-muted-foreground">
-            {isPassActive(passUntil, journalToday()) ? `${formatPassUntil(passUntil)}まで有効` : '記録は無料で使えます'}
+            {BETA ? 'すべての機能を無料で使えます' : isPassActive(passUntil, journalToday()) ? `${formatPassUntil(passUntil)}まで有効` : '記録は無料で使えます'}
           </span>
         </span>
         <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
@@ -228,7 +228,7 @@ export function SettingsPage() {
           ログアウト
         </Button>
         <p className="text-center text-sm text-muted-foreground">
-          タネと下書きは残ります。表示名とパスは、デモ版では元に戻ります。
+          タネと下書きは残ります。{BETA ? '表示名' : '表示名とパス'}は消えます。
         </p>
         <Button asChild variant="ghost"><Link to="/privacy">プライバシーポリシー</Link></Button>
       </div>

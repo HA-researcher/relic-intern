@@ -25,6 +25,7 @@ import { analyticsAllowed, analyticsAvailable, setAnalyticsAllowed } from '@/lib
 import { journalToday } from '@/lib/date'
 import { SEASONS } from '@/components/meadow/palette'
 import { setScene, useScene } from '@/lib/scene'
+import { setBgm, useBgm } from '@/lib/bgm'
 import { getTheme, setTheme, type Theme } from '@/lib/theme'
 import { ignoreComposingEnter } from './ignoreComposingEnter'
 import { BETA, formatPassUntil, isPassActive } from './pass'
@@ -126,6 +127,28 @@ function SceneSection() {
         <Checkbox checked={bugs} onCheckedChange={(on) => setScene({ bugs: on === true })} />
         ちょうちょと蛍を出す
       </Label>
+    </Section>
+  )
+}
+
+function BgmSection() {
+  const on = useBgm()
+  const change = (value: string) => {
+    if (value) setBgm(value === 'on').catch(() => toast.error('音楽を読み込めませんでした。もう一度お試しください。'))
+  }
+  return (
+    <Section title="音楽">
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        value={on ? 'on' : 'off'}
+        onValueChange={change}
+        aria-label="音楽"
+        className="w-full"
+      >
+        <ToggleGroupItem value="on" className="h-12 flex-1">流す</ToggleGroupItem>
+        <ToggleGroupItem value="off" className="h-12 flex-1">流さない</ToggleGroupItem>
+      </ToggleGroup>
     </Section>
   )
 }
@@ -240,6 +263,7 @@ export function SettingsPage() {
       <ProfileSection />
       <ThemeSection />
       <SceneSection />
+      <BgmSection />
       <Link
         to="/pass"
         className="flex min-h-16 items-center justify-between gap-4 py-6 outline-none hover:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"

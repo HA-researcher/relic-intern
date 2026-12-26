@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { aiWriter } from '@/ai'
 import type { DailyQuestion } from '@/ai/writer'
+import { BgmButton } from '@/components/BgmButton'
 import { LoadError, Loading } from '@/components/LoadState'
 import { useFlyWords } from '@/components/meadow/meadowContext'
 import { Button } from '@/components/ui/button'
@@ -40,6 +41,7 @@ export function TodayPage() {
   return (
     <Screen meadow>
       <PageStrip left={formatDate(today)} right={`貯まったタネ ${seeds.length}`} />
+      <BgmButton className="-mr-5 self-end" />
       {/* 保存中は、達成画面へ移るまで回答欄のままにする */}
       {answered && !saving ? (
         <Answered seeds={seeds} today={today} />

@@ -11,9 +11,11 @@ import { Toaster } from 'sonner'
 import { AuthProvider } from './app/auth'
 import { router } from './app/router'
 import { trackPages } from './app/trackPages'
+import { startBgm } from './lib/bgm'
 
 const queryClient = new QueryClient()
 trackPages(router)
+startBgm()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

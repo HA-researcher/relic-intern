@@ -5,8 +5,8 @@ import { formatDate, formatMonth, fromDateKey, journalToday, monthCells, toDateK
 import { stageOf, type Stage } from '@/lib/stage'
 import { cn } from '@/lib/utils'
 import type { PrDraft, Seed } from '@/types'
-import { SeedCard } from './SeedCard'
 import { groupByDate } from './seedFilter'
+import { SeedRows } from './SeedRows'
 
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土']
 const GROWTH: Stage[] = ['seed', 'sprout', 'bud', 'flower']
@@ -36,7 +36,7 @@ export function SeedCalendar({ seeds, drafts, month: monthParam, day, onChange }
 
   return (
     <>
-      <div className="mt-4 rounded-2xl border bg-card p-2 md:p-4">
+      <div className="mt-4">
         <div className="flex items-center justify-between">
           <Button variant="ghost" size="icon" aria-label="前の月" onClick={() => move(-1)}>
             <ChevronLeft aria-hidden className="size-5" />
@@ -52,7 +52,7 @@ export function SeedCalendar({ seeds, drafts, month: monthParam, day, onChange }
             <ChevronRight aria-hidden className="size-5" />
           </Button>
         </div>
-        <div aria-hidden className="grid grid-cols-7 py-1 text-center text-xs text-muted-foreground">
+        <div aria-hidden className="grid grid-cols-7 py-1 text-center text-sm text-muted-foreground">
           {WEEKDAYS.map((w) => <span key={w}>{w}</span>)}
         </div>
         <div className="grid grid-cols-7">
@@ -60,7 +60,7 @@ export function SeedCalendar({ seeds, drafts, month: monthParam, day, onChange }
             if (!date) return <span key={`blank-${i}`} />
             const items = byDay.get(date) ?? []
             const number = (
-              <span className={cn('text-xs tabular-nums', date === today && 'font-bold text-primary underline underline-offset-4')}>
+              <span className={cn('text-xs tabular-nums', date === today && 'font-bold text-foreground underline underline-offset-4')}>
                 {Number(date.slice(8))}
               </span>
             )
@@ -69,7 +69,7 @@ export function SeedCalendar({ seeds, drafts, month: monthParam, day, onChange }
                 <div
                   key={date}
                   aria-current={date === today ? 'date' : undefined}
-                  className="flex h-16 flex-col items-center pt-1.5 text-muted-foreground"
+                  className="flex h-18 flex-col items-center pt-1.5 text-muted-foreground"
                 >
                   {number}
                 </div>
@@ -84,15 +84,15 @@ export function SeedCalendar({ seeds, drafts, month: monthParam, day, onChange }
                 aria-pressed={date === selected}
                 onClick={() => onChange({ month, day: date === selected ? null : date })}
                 className={cn(
-                  'relative flex h-16 flex-col items-center gap-0.5 rounded-xl pt-1.5 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring',
-                  date === selected && 'bg-accent ring-2 ring-primary',
+                  'relative flex h-18 flex-col items-center gap-0.5 rounded-xl pt-1.5 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring',
+                  date === selected && 'bg-secondary',
                 )}
               >
                 {number}
                 {/* 複数ある日は、いちばん育っているタネの絵で表す */}
-                <Plant stage={GROWTH.findLast((g) => stages.includes(g))!} className="size-8" />
+                <Plant stage={GROWTH.findLast((g) => stages.includes(g))!} className="size-10" />
                 {items.length > 1 && (
-                  <span className="absolute bottom-1 left-1/2 ml-1.5 grid size-5 place-content-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                  <span className="absolute bottom-1 left-1/2 ml-2.5 grid size-5 place-content-center rounded-full border bg-card text-xs font-bold">
                     {items.length}
                   </span>
                 )}
@@ -111,11 +111,7 @@ export function SeedCalendar({ seeds, drafts, month: monthParam, day, onChange }
             <Button variant="ghost" onClick={() => onChange({ month, day: null })}>この月をすべて見る</Button>
           )}
         </div>
-        <ul className="mt-2 grid gap-3">
-          {shown.map((seed) => (
-            <li key={seed.id}><SeedCard seed={seed} drafts={drafts} /></li>
-          ))}
-        </ul>
+        <SeedRows seeds={shown} drafts={drafts} />
         {shown.length === 0 && nearest && (
           <Button variant="outline" className="w-full" onClick={() => onChange({ month: nearest, day: null })}>
             {formatMonth(fromDateKey(`${nearest}-01`))}のタネを見る

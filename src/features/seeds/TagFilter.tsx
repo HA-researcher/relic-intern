@@ -32,7 +32,7 @@ export function TagFilter({ seeds, filter, onChange }: Props) {
             onClick={() => onChange(on ? tags.filter((t) => t !== tag) : [...tags, tag])}
             className={cn(
               'h-11 shrink-0 rounded-full border px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
-              on ? 'border-primary bg-primary font-bold text-primary-foreground' : 'bg-card enabled:hover:bg-accent',
+              on ? 'border-foreground bg-secondary font-bold' : 'enabled:hover:bg-accent',
             )}
           >
             {tag} <span className="tabular-nums">{count}</span>

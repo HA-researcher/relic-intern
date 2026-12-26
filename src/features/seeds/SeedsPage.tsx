@@ -72,7 +72,7 @@ export function SeedsPage() {
               <ToggleGroupItem
                 key={id}
                 value={id}
-                className="h-11 px-4 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+                className="h-11 px-4 data-[state=on]:bg-secondary data-[state=on]:font-bold data-[state=on]:text-secondary-foreground"
               >
                 <Icon aria-hidden />
                 {label}
@@ -83,7 +83,7 @@ export function SeedsPage() {
       </div>
       {seeds.length === 0 ? (
         <Notice title="最初のタネを植えましょう" text="1日1問に答えると、ここに経験が貯まっていきます。">
-          <Button asChild size="lg"><Link to="/">今日の1問に答える</Link></Button>
+          <Button asChild size="lg" className="w-full sm:w-auto"><Link to="/">今日の1問に答える</Link></Button>
         </Notice>
       ) : (
         <>

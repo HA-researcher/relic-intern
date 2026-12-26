@@ -4,8 +4,8 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { useCreateAnswer, useUpdateAnswer } from '@/data/hooks'
 import { journalToday } from '@/lib/date'
-import { cn } from '@/lib/utils'
 import type { Answer, STARS } from '@/types'
+import { OwnWords } from './OwnWords'
 
 interface Props {
   seedId: string
@@ -45,13 +45,14 @@ export function StarSlot({ seedId, star, answer }: Props) {
   }
 
   return (
-    <div className={cn('rounded-2xl border p-4', answer || editing ? 'bg-card' : 'border-dashed border-input')}>
+    <div className="py-4">
       <div className="flex min-h-11 items-center justify-between gap-3">
         <h3 className="font-bold">{star.label}</h3>
         {!editing && (
           <Button
             ref={openButton}
             variant={answer ? 'ghost' : 'secondary'}
+            className={answer && '-mr-5'}
             aria-label={`${star.label}${answer ? 'の回答を直す' : 'に答える'}`}
             onClick={() => setDraft(answer?.body ?? '')}
           >
@@ -80,11 +81,15 @@ export function StarSlot({ seedId, star, answer }: Props) {
           />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" disabled={saving} onClick={() => setDraft(null)}>やめる</Button>
-            <Button type="submit" disabled={!draft.trim() || saving}>{saving ? '保存中…' : '保存する'}</Button>
+            <Button type="submit" variant="secondary" disabled={!draft.trim() || saving}>{saving ? '保存中…' : '保存する'}</Button>
           </div>
         </form>
       ) : (
-        answer && <p className="mt-2 font-note leading-relaxed break-words whitespace-pre-wrap">{answer.body}</p>
+        answer && (
+          <p className="mt-2 text-lg leading-loose break-words whitespace-pre-wrap">
+            <OwnWords>{answer.body}</OwnWords>
+          </p>
+        )
       )}
     </div>
   )

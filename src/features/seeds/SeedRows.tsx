@@ -1,0 +1,46 @@
+import { Link } from 'react-router'
+import { Plant } from '@/components/Plant'
+import { formatDate } from '@/lib/date'
+import { missingStars, STAGE_LABEL, stageOf } from '@/lib/stage'
+import { STARS, type PrDraft, type Seed } from '@/types'
+import { OwnWords } from './OwnWords'
+import { displayTitle } from './seedFilter'
+
+function SeedRow({ seed, drafts }: { seed: Seed; drafts: PrDraft[] }) {
+  const stage = stageOf(seed, drafts)
+  const filled = STARS.length - missingStars(seed).length
+  return (
+    <Link
+      to={`/seeds/${seed.id}`}
+      state={{ fromList: true }}
+      className="group flex gap-4 rounded-xl py-5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+    >
+      <Plant stage={stage} className="size-16" />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm text-muted-foreground">
+          {formatDate(seed.occurred_on)}・{STAGE_LABEL[stage]}・STAR {filled}/{STARS.length}
+        </p>
+        <h3 className="mt-1 line-clamp-2 leading-relaxed font-bold break-words underline-offset-4 group-hover:underline">
+          {seed.title || <OwnWords>{displayTitle(seed)}</OwnWords>}
+        </h3>
+        {seed.body && (
+          <p className="mt-1 line-clamp-2 font-note leading-relaxed break-words text-muted-foreground">{seed.body}</p>
+        )}
+        {seed.tags.length > 0 && (
+          <p className="mt-1 text-sm break-words text-muted-foreground">{seed.tags.join('、')}</p>
+        )}
+      </div>
+    </Link>
+  )
+}
+
+/** カードにせず、区切り線で分けた行として並べる */
+export function SeedRows({ seeds, drafts }: { seeds: Seed[]; drafts: PrDraft[] }) {
+  return (
+    <ul className="divide-y">
+      {seeds.map((seed) => (
+        <li key={seed.id}><SeedRow seed={seed} drafts={drafts} /></li>
+      ))}
+    </ul>
+  )
+}

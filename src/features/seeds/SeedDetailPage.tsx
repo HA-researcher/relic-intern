@@ -2,16 +2,15 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { Plant } from '@/components/Plant'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useDeleteSeed, usePrDrafts, useSeeds } from '@/data/hooks'
 import { formatDate, toDateKey } from '@/lib/date'
 import { missingStars, STAGE_LABEL, stageOf } from '@/lib/stage'
-import { cn } from '@/lib/utils'
 import { ASPECTS, PR_KIND_LABEL, STARS } from '@/types'
 import { DeleteSeed } from './DeleteSeed'
 import { Notice } from './Notice'
+import { OwnWords } from './OwnWords'
 import { displayTitle } from './seedFilter'
 import { StarSlot } from './StarSlot'
 
@@ -92,17 +91,17 @@ function SeedDetail({ id }: { id: string }) {
         <Plant stage={stage} className="size-16" />
         <div className="min-w-0 flex-1">
           <p className="text-sm text-muted-foreground">{formatDate(seed.occurred_on)}・{STAGE_LABEL[stage]}</p>
-          <h1 className={cn('mt-1 text-xl font-bold break-words', !seed.title && 'font-note font-semibold')}>{title}</h1>
-          <div className="mt-2 flex flex-wrap gap-1.5 empty:hidden">
-            {seed.tags.map((tag) => <Badge key={tag} variant="secondary">{tag}</Badge>)}
-          </div>
+          <h1 className="mt-1 text-2xl font-bold break-words">{seed.title || <OwnWords>{title}</OwnWords>}</h1>
+          <ul aria-label="タグ" className="mt-2 flex flex-wrap gap-1.5 empty:hidden">
+            {seed.tags.map((tag) => <li key={tag} className="rounded-full border px-3 py-0.5 text-sm">{tag}</li>)}
+          </ul>
         </div>
       </header>
 
       {seed.body && (
         <section className="mt-6">
           <h2 className="font-bold">振り返り</h2>
-          <p className="mt-2 rounded-2xl border bg-card p-4 font-note leading-loose break-words whitespace-pre-wrap">
+          <p className="mt-2 font-note leading-relaxed break-words whitespace-pre-wrap">
             {seed.body}
           </p>
         </section>
@@ -113,7 +112,7 @@ function SeedDetail({ id }: { id: string }) {
           <h2 className="font-bold">その日のメモ</h2>
           <ul className="mt-2 flex flex-wrap gap-2">
             {seed.memos.map((memo, i) => (
-              <li key={i} className="max-w-full rounded-xl bg-muted px-3 py-1.5 font-note break-words">{memo}</li>
+              <li key={i} className="max-w-full rounded-full bg-accent px-3 py-1 font-note break-words">{memo}</li>
             ))}
           </ul>
           {seed.aspects.length > 0 && (
@@ -131,7 +130,7 @@ function SeedDetail({ id }: { id: string }) {
             ? `あと${missing.length}つ答えると、自己PRの材料がそろいます。`
             : '自己PRの材料がそろいました。'}
         </p>
-        <div className="mt-3 grid gap-3">
+        <div className="mt-2 divide-y border-y">
           {STARS.flatMap((star) => {
             const answers = seed.answers.filter((a) => a.star === star.id)
             // 同じ枠に複数の回答があることもある。0件なら空の枠を1つ出す
@@ -145,18 +144,18 @@ function SeedDetail({ id }: { id: string }) {
       {used.length > 0 && (
         <section className="mt-8">
           <h2 className="font-bold">このタネを使った下書き</h2>
-          <ul className="mt-3 grid gap-3">
+          <ul className="mt-2 divide-y border-y">
             {used.map((d) => (
               <li key={d.id}>
                 <Link
                   to={`/pr/${d.id}`}
-                  className="flex items-center justify-between gap-3 rounded-2xl border bg-card p-4 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex items-center min-h-16 justify-between gap-3 py-4 outline-none hover:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 >
                   <span className="min-w-0">
                     <span className="block font-bold break-words">
                       {[PR_KIND_LABEL[d.kind], d.strength, d.target_company].filter(Boolean).join('・')}
                     </span>
-                    <span className="mt-1 block text-xs text-muted-foreground">
+                    <span className="mt-1 block text-sm text-muted-foreground">
                       {formatDate(toDateKey(new Date(d.created_at)))}に作成・{d.target_length}字
                     </span>
                   </span>

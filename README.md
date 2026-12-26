@@ -72,6 +72,7 @@ npm run dev
 - ベータ版のあいだは `src/features/account/pass.ts` の `BETA` を `true` にし、全機能を無料にする
 - 記録は公開先の URL ごとにブラウザへ保存される。**ベータ版を終えても、書き出しが終わるまで同じ URL で公開し続ける**
 - 製品版は `/export` の形式を取り込めるようにする（`src/features/export/parse.ts`）。自己PRの下書きは含まれない
+- 公開先の URL を変えたら、`index.html` の `og:url` と `og:image` も直す（共有したときの画像は `public/ogp.jpg`）
 
 ## アクセス解析（Google アナリティクス）
 

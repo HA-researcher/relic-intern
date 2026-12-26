@@ -2,6 +2,7 @@ import type { FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { analyticsAvailable } from '@/lib/analytics'
 import { ignoreComposingEnter } from './ignoreComposingEnter'
 
 export interface AuthValues {
@@ -50,6 +51,7 @@ export function AuthForm({
       </div>
       <p className="text-sm leading-relaxed text-muted-foreground">
         デモ版です。空欄のまま進めます。パスワードは保存しません。
+        {analyticsAvailable && '使われ方を知るため Google アナリティクスを使います。書いた内容は送りません。設定で止められます。'}
       </p>
       <Button type="submit" size="lg">
         {signingUp ? '登録してはじめる' : 'ログイン'}

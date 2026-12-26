@@ -11,6 +11,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup } from '@/components/ui/toggle-group'
 import { useSeeds } from '@/data/hooks'
 import { isPassActive, PASS_MONTHS, PASS_PRICE } from '@/features/account/pass'
+import { track } from '@/lib/analytics'
 import { journalToday } from '@/lib/date'
 import type { Seed } from '@/types'
 import { seedToMarkdown, toMarkdown, type Purpose } from './markdown'
@@ -79,6 +80,7 @@ function ExportForm({ seeds }: { seeds: Seed[] }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text)
+      track('records_exported', { purpose, method: 'copy' })
       toast.success('全文をコピーしました')
     } catch {
       toast.error('コピーできませんでした。下の文章を長押しして選んでください。')
@@ -91,6 +93,7 @@ function ExportForm({ seeds }: { seeds: Seed[] }) {
     link.href = url
     link.download = `tanenote-${journalToday()}.md`
     link.click()
+    track('records_exported', { purpose, method: 'file' })
     // すぐに消すと、保存が始まる前に無効になるブラウザがある
     setTimeout(() => URL.revokeObjectURL(url), 10_000)
   }

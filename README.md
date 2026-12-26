@@ -66,6 +66,14 @@ npm run dev
 | `pr_drafts` | 自己PR、ガクチカの下書きと作成条件。本文は STAR の段落ごと |
 | `pr_draft_seeds` | 下書きに使ったタネ（いまは `pr_drafts.seed_ids` で代用） |
 
+## アクセス解析（Google アナリティクス）
+
+1. GA4 で「ウェブ」のデータストリームを作り、**拡張計測機能をオフ**にする（オンのままだと、検索語の入った URL が自動で送られるおそれがある）
+2. Vercel の Environment Variables（Production だけ）に `VITE_GA_ID` として測定 ID（`G-` で始まる）を入れ、デプロイし直す
+3. TikTok に貼る URL に、動画ごとの印を付ける: `/signup?utm_source=tiktok&utm_medium=social&utm_campaign=launch&utm_content=a`
+
+送る内容は `src/lib/analytics.ts` の `Events` と画面の種類だけ。日記の中身、検索語、タネの ID、名前、メールアドレスは送らない。`VITE_GA_ID` がなければ何も読み込まない。
+
 ## Supabase への接続
 
 パスの判定は、いまは画面側だけです。課金を始めるときは、`pass_until` を本人が書き換えられないようにし、サーバー側でも確かめます。

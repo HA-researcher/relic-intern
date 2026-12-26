@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { useAuth } from '@/app/auth'
 import { Plant } from '@/components/Plant'
 import { Button } from '@/components/ui/button'
+import { track } from '@/lib/analytics'
 import { journalToday } from '@/lib/date'
 import { formatPassUntil, isPassActive, PASS_MONTHS, PASS_PRICE, passUntilFrom } from './pass'
 
@@ -35,6 +36,7 @@ export function PassPage() {
 
   const purchase = async () => {
     await updateProfile({ pass_until: passUntilFrom(today) })
+    track('pass_started_demo')
     toast.success('パスが有効になりました（デモ）')
   }
 

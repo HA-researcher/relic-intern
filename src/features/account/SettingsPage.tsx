@@ -20,6 +20,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { demoData } from '@/data/localRepository'
+import { analyticsAllowed, analyticsAvailable, setAnalyticsAllowed } from '@/lib/analytics'
 import { journalToday } from '@/lib/date'
 import { getTheme, setTheme, type Theme } from '@/lib/theme'
 import { ignoreComposingEnter } from './ignoreComposingEnter'
@@ -161,6 +162,33 @@ function DataSection() {
   )
 }
 
+function AnalyticsSection() {
+  const [allowed, setAllowed] = useState(analyticsAllowed)
+  const change = (value: string) => {
+    if (!value) return
+    setAnalyticsAllowed(value === 'on')
+    setAllowed(value === 'on')
+  }
+  return (
+    <Section title="使われ方の計測">
+      <p className="text-sm leading-relaxed">
+        アプリを良くするため、開いた画面と、保存や書き出しなどの操作を Google アナリティクスに送ります。書いた内容、検索した言葉、名前、メールアドレスは送りません。
+      </p>
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        value={allowed ? 'on' : 'off'}
+        onValueChange={change}
+        aria-label="使われ方の計測"
+        className="w-full"
+      >
+        <ToggleGroupItem value="on" className="h-12 flex-1">送る</ToggleGroupItem>
+        <ToggleGroupItem value="off" className="h-12 flex-1">送らない</ToggleGroupItem>
+      </ToggleGroup>
+    </Section>
+  )
+}
+
 function TransferSection() {
   return (
     <Section title="記録の整理と引き継ぎ">
@@ -193,6 +221,7 @@ export function SettingsPage() {
         <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
       </Link>
       <TransferSection />
+      {analyticsAvailable && <AnalyticsSection />}
       <DataSection />
       <div className="grid gap-2 pt-6">
         <Button variant="outline" className="h-12" onClick={() => void signOut()}>

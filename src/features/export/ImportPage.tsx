@@ -19,6 +19,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useImportSeeds, useSeeds } from '@/data/hooks'
+import { track } from '@/lib/analytics'
 import { formatDate } from '@/lib/date'
 import { seedTitle } from '@/lib/stage'
 import type { Seed } from '@/types'
@@ -79,6 +80,7 @@ function ImportForm({ seeds }: { seeds: Seed[] }) {
   const run = async () => {
     try {
       await importSeeds.mutateAsync({ records: added, deleteIds: removing.map((s) => s.id) })
+      track('records_imported', { added: added.length, removed: removing.length })
       toast.success(
         [added.length > 0 && `${added.length}件を加えました`, removing.length > 0 && `${removing.length}件を消しました`]
           .filter(Boolean).join('。'),

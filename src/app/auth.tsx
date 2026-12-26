@@ -1,5 +1,6 @@
 import { createContext, use, useState, type ReactNode } from 'react'
 import { DEMO_USER_ID } from '@/data/localRepository'
+import { track } from '@/lib/analytics'
 import { readJson, STORAGE_KEYS, writeJson } from '@/lib/storage'
 import type { Profile } from '@/types'
 
@@ -27,8 +28,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext
       value={{
         profile,
-        signIn: async (email) => enter('ゲスト', email),
-        signUp: async (name, email) => enter(name || 'ゲスト', email),
+        signIn: async (email) => {
+          enter('ゲスト', email)
+          track('login')
+        },
+        signUp: async (name, email) => {
+          enter(name || 'ゲスト', email)
+          track('sign_up')
+        },
         signOut: async () => save(null),
         updateProfile: async (patch) => {
           if (profile) save({ ...profile, ...patch })

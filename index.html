@@ -6,11 +6,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#0c1230" />
     <meta name="description" content="今日の経験を単語でメモするだけ。AIが言葉にして、自己PRのタネに育てる就活ジャーナル。" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="タネノート" />
+    <meta property="og:title" content="タネノート" />
+    <meta property="og:description" content="1日1問、1分。書いた言葉が、自己PRになる。" />
+    <meta property="og:image" content="https://tanenote.vercel.app/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>タネノート</title>
     <script>
       // 描画前にテーマを決めて、夜に白い画面が一瞬出るのを防ぐ
       try {
-        if (localStorage.getItem('tanenote:theme') === 'light') document.documentElement.classList.remove('dark')
+        if (localStorage.getItem('tanenote:theme') === 'light') {
+          document.documentElement.classList.remove('dark')
+          document.querySelector('meta[name="theme-color"]').content = '#f4f1e4'
+        }
       } catch {}
     </script>
   </head>

@@ -1,4 +1,4 @@
-import { Navigate, NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { Navigate, NavLink, Outlet } from 'react-router'
 import { cn } from '@/lib/utils'
 import { useAuth } from './auth'
 
@@ -43,7 +43,6 @@ export function AppLayout() {
       <main className="mx-auto w-full max-w-3xl px-5 pt-6 pb-[calc(5rem+env(safe-area-inset-bottom))] md:px-8 md:py-10">
         <Outlet />
       </main>
-      <ScrollRestoration />
     </div>
   )
 }

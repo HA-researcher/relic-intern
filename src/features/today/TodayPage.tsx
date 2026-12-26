@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { aiWriter } from '@/ai'
 import type { DailyQuestion } from '@/ai/writer'
@@ -11,8 +11,9 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { useCreateAnswer, useCreateSeed, useSeeds } from '@/data/hooks'
 import { track } from '@/lib/analytics'
-import { formatDate, journalToday } from '@/lib/date'
+import { formatDate } from '@/lib/date'
 import { missingStars, seedTitle } from '@/lib/stage'
+import { useToday } from '@/lib/useToday'
 import { STARS, type Seed } from '@/types'
 import { hasMemoDraft, readComposer, saveComposer, type AnswerDraft } from './composer'
 import { Guide } from './Guide'
@@ -21,8 +22,12 @@ import { excerpt } from './words'
 
 export function TodayPage() {
   const { data: seeds, isError, refetch } = useSeeds()
-  const today = journalToday()
-  const [resting, setResting] = useState(() => readComposer().restedOn === today)
+  const today = useToday()
+  const [restedOn, setRestedOn] = useState(() => readComposer().restedOn)
+  const resting = restedOn === today
+  // 1問のあとも、書きたければ続けて答えられる。書きかけがあれば、その続きから始める
+  const asked = useLocation().state?.more === true
+  const [more, setMore] = useState(() => asked || !!readComposer().answer?.body.trim())
   const [saving, setSaving] = useState(false)
 
   if (!seeds) {
@@ -32,8 +37,9 @@ export function TodayPage() {
   }
 
   const rest = (on: boolean) => {
-    saveComposer({ restedOn: on ? today : undefined })
-    setResting(on)
+    const next = on ? today : undefined
+    saveComposer({ restedOn: next })
+    setRestedOn(next)
   }
   const answered = seeds.some((s) => s.answers.some((a) => a.answered_on === today))
 
@@ -41,12 +47,12 @@ export function TodayPage() {
     <Screen meadow>
       <PageStrip left={formatDate(today)} right={`貯まったタネ ${seeds.length}`} />
       {/* 保存中は、達成画面へ移るまで回答欄のままにする */}
-      {answered && !saving ? (
-        <Answered seeds={seeds} today={today} />
-      ) : resting ? (
+      {answered && !more && !saving ? (
+        <Answered seeds={seeds} today={today} onMore={() => setMore(true)} />
+      ) : resting && !answered ? (
         <Resting count={seeds.length} onBack={() => rest(false)} />
       ) : (
-        <Ask seeds={seeds} today={today} saving={saving} setSaving={setSaving} onRest={() => rest(true)} />
+        <Ask seeds={seeds} today={today} saving={saving} setSaving={setSaving} restLabel={answered ? '今日はここまで' : '今日は休む'} onRest={() => (answered ? setMore(false) : rest(true))} />
       )}
       {!saving && <Guide />}
     </Screen>
@@ -60,11 +66,12 @@ function isOpen({ seed_id, star }: DailyQuestion, seeds: Seed[]) {
   return !!seed && missingStars(seed).includes(star)
 }
 
-function Ask({ seeds, today, saving, setSaving, onRest }: {
+function Ask({ seeds, today, saving, setSaving, restLabel, onRest }: {
   seeds: Seed[]
   today: string
   saving: boolean
   setSaving: (v: boolean) => void
+  restLabel: string
   onRest: () => void
 }) {
   const navigate = useNavigate()
@@ -161,12 +168,13 @@ function Ask({ seeds, today, saving, setSaving, onRest }: {
           onChange={(e) => update({ ...current(question), body: e.target.value })}
         />
       </div>
-      <div data-guide="skip" className="mt-2 -mx-5 flex flex-wrap justify-between">
+      {/* 右に寄せると、質問が長いときに月と重なって読めない */}
+      <div data-guide="skip" className="mt-2 -mx-5 flex flex-wrap">
         <Button variant="ghost" disabled={saving || switching} onClick={() => void another(question)}>
           別の質問にする
         </Button>
         <Button variant="ghost" disabled={saving} onClick={onRest}>
-          今日は休む
+          {restLabel}
         </Button>
       </div>
 
@@ -196,12 +204,12 @@ function Resting({ count, onBack }: { count: number; onBack: () => void }) {
   )
 }
 
-function Answered({ seeds, today }: { seeds: Seed[]; today: string }) {
+function Answered({ seeds, today, onMore }: { seeds: Seed[]; today: string; onMore: () => void }) {
   const answers = seeds.flatMap((seed) =>
     seed.answers.filter((a) => a.answered_on === today).map((answer) => ({ seed, answer })))
   return (
     <>
-      <h1 className="mt-5 text-xl font-bold">今日の1問は書きました</h1>
+      <h1 className="mt-5 text-xl font-bold">今日は{answers.length}問に答えました</h1>
       <ul className="mt-4 divide-y">
         {answers.map(({ seed, answer }) => (
           <li key={answer.id}>
@@ -218,7 +226,10 @@ function Answered({ seeds, today }: { seeds: Seed[]; today: string }) {
           </li>
         ))}
       </ul>
-      <Actions><MemoLinks seeds={seeds} /></Actions>
+      <Actions>
+        <Button size="lg" onClick={onMore}>もう1問答える</Button>
+        <MemoLinks seeds={seeds} />
+      </Actions>
     </>
   )
 }
@@ -235,7 +246,7 @@ function MemoLinks({ seeds }: { seeds: Seed[] }) {
         </Link>
       </Button>
       {reviewing && (
-        <Button asChild variant="ghost" className="-mx-5 self-start">
+        <Button asChild variant="ghost" className="-mx-5 max-w-[calc(100%+2.5rem)] self-start">
           <Link to={`/seeds/${reviewing.id}/review`}>
             <span className="min-w-0 truncate">確認の途中：{seedTitle(reviewing)}</span>
           </Link>

@@ -5,7 +5,7 @@ import { ASPECTS, STARS, type Seed } from '@/types'
 export type Purpose = 'match' | 'tidy' | 'move'
 
 export const RECORDS_HEADING = '# 経験の記録'
-export const LABELS = { id: 'ID', date: '日付', aspects: '観点', tags: '強み', memos: 'メモ', body: '振り返り文' } as const
+export const LABELS = { id: 'ID', date: '日付', aspects: '観点', tags: '強み', memos: 'メモ', memo: 'メモ（区切らない）', body: '振り返り文' } as const
 export const QUESTION_SUFFIX = 'の質問'
 
 /** 2行目以降を字下げして、改行のある言葉でも箇条書きの1項目に収める。取り込むときに元へ戻す */
@@ -22,7 +22,9 @@ export function seedToMarkdown(seed: Seed) {
   const aspects = ASPECTS.filter((a) => seed.aspects.includes(a.id)).map((a) => a.label)
   if (aspects.length > 0) lines.push(item(LABELS.aspects, aspects.join('、')))
   if (seed.tags.length > 0) lines.push(item(LABELS.tags, seed.tags.join('、')))
-  if (seed.memos.length > 0) lines.push(item(LABELS.memos, seed.memos.join('、')))
+  // 「、」を含むメモは、取り込むときに分かれないように1つずつ書く
+  if (seed.memos.some((m) => /[、\r\n]/.test(m))) lines.push(...seed.memos.map((m) => item(LABELS.memo, m)))
+  else if (seed.memos.length > 0) lines.push(item(LABELS.memos, seed.memos.join('、')))
   for (const { id, label } of STARS) {
     for (const answer of seed.answers.filter((a) => a.star === id)) {
       lines.push(item(`${label}${QUESTION_SUFFIX}（${answer.answered_on}）`, answer.question), item(label, answer.body))
@@ -53,7 +55,7 @@ function matchRequest(wanted: string) {
 /** 取り込める形の説明。見出しの行をそのまま書くと、取り込むときに記録と見分けられないので、文の中で示す */
 const FORMAT = [
   `- 最初の行は「${RECORDS_HEADING}」。記録1件ごとに「## 見出し」を置き、その下に「- 項目名：内容」を1行ずつ並べる。`,
-  `- 項目名は、${[LABELS.id, LABELS.date, LABELS.aspects, LABELS.tags, LABELS.memos].join('、')}、${STARS.map((s) => `${s.label}${QUESTION_SUFFIX}（日付）、${s.label}`).join('、')}、${LABELS.body}。元の記録にない項目は書かない。`,
+  `- 項目名は、${[LABELS.id, LABELS.date, LABELS.aspects, LABELS.tags, LABELS.memos, LABELS.memo].join('、')}、${STARS.map((s) => `${s.label}${QUESTION_SUFFIX}（日付）、${s.label}`).join('、')}、${LABELS.body}。元の記録にない項目は書かない。`,
   '- 日付は 2026-01-31 の形。項目名のあとの「：」は全角のまま。',
   '- 内容が2行以上のときは、2行目からの行頭に半角スペースを2つ入れる。',
 ].join('\n')

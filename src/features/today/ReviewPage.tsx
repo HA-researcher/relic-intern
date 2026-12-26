@@ -39,6 +39,7 @@ function Review({ seed }: { seed: Seed }) {
   const [failed, setFailed] = useState(false)
   const [checked, setChecked] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [editing] = useState(seed.body !== null)
 
   const update = (next: ReviewDraft) => {
     setDraft(next)
@@ -82,7 +83,8 @@ function Review({ seed }: { seed: Seed }) {
     try {
       await updateSeed.mutateAsync({ id: seed.id, patch: { title: title.trim(), body, tags } })
       saveReview(seed.id, undefined)
-      void navigate(`/seeds/${seed.id}/planted`, { replace: true })
+      // すでに文章があるタネを直したときは、もとの詳細へ戻る
+      void navigate(`/seeds/${seed.id}${editing ? '' : '/planted'}`, { replace: true })
     } catch {
       setSaving(false)
       toast.error('保存できませんでした。文章は残っています。')
@@ -92,7 +94,7 @@ function Review({ seed }: { seed: Seed }) {
   const header = (
     <>
       <p className="text-sm text-muted-foreground">{formatDate(seed.occurred_on)}</p>
-      <h1 className="mt-1 text-2xl font-bold">文章を確認する</h1>
+      <h1 className="mt-1 text-2xl font-bold">{editing ? '文章と強みを直す' : '文章を確認する'}</h1>
     </>
   )
 

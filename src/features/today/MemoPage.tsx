@@ -9,7 +9,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup } from '@/components/ui/toggle-group'
 import { useCreateSeed } from '@/data/hooks'
 import { track } from '@/lib/analytics'
-import { formatDate, journalToday } from '@/lib/date'
+import { formatDate } from '@/lib/date'
+import { useToday } from '@/lib/useToday'
 import { ASPECTS, type Aspect } from '@/types'
 import { hasMemoDraft, readComposer, saveComposer, type MemoDraft } from './composer'
 import { Actions, Screen } from './parts'
@@ -18,13 +19,15 @@ import { mergeWords, splitWords } from './words'
 export function MemoPage() {
   const navigate = useNavigate()
   const createSeed = useCreateSeed()
-  const today = journalToday()
-  const [draft, setDraft] = useState<MemoDraft>(() => {
-    const saved = readComposer().memo
-    return saved && (saved.date === today || hasMemoDraft(saved))
-      ? saved
+  const today = useToday()
+  const [saved, setDraft] = useState<MemoDraft>(() => {
+    const memo = readComposer().memo
+    return memo && (memo.date === today || hasMemoDraft(memo))
+      ? memo
       : { date: today, words: [], input: '', aspects: [] }
   })
+  // 書き始める前に日が変わったら、新しい日のメモにする
+  const draft = hasMemoDraft(saved) ? saved : { ...saved, date: today }
   const [checked, setChecked] = useState(false)
   const [saving, setSaving] = useState(false)
 
@@ -92,7 +95,7 @@ export function MemoPage() {
         <Textarea
           id="memo-input"
           rows={1}
-          className="ruled min-h-10 rounded-none border-0 px-1 py-0 font-note text-lg font-semibold"
+          className="ruled min-h-11 rounded-none border-0 px-1 py-0 font-note text-lg font-semibold"
           placeholder="カフェバイト、新人に教えた"
           aria-describedby={noWords ? 'memo-hint memo-error' : 'memo-hint'}
           aria-invalid={noWords}

@@ -34,6 +34,12 @@ test.each([
   expect(records[0].answers[0].body).toBe(body)
 })
 
+test('「、」を含むメモも、分かれずに元へ戻る', () => {
+  const memos = ['朝早く起きて、走った', '雨の日']
+  const { records } = parseMarkdown(toMarkdown([{ ...seeds[0], title: null, memos }], 'move'))
+  expect(records[0]).toMatchObject({ title: null, memos })
+})
+
 test('AI の返事に説明や記号の揺れがあっても読める', () => {
   const reply = `整理しました。\n\n\`\`\`markdown\n${toMarkdown(seeds.slice(0, 2), 'move')
     .replaceAll('- ID：', '- **ID**: ').replaceAll('- 日付：', '* 日付: ')}\`\`\`\n\n# 外した記録\n\n## ${seeds[2].title}\n重なっているため`

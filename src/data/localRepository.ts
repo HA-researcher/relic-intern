@@ -1,5 +1,5 @@
 import { journalToday } from '@/lib/date'
-import { readJson, STORAGE_KEYS, writeJson } from '@/lib/storage'
+import { STORAGE_KEYS, writeJson } from '@/lib/storage'
 import type { Answer, PrDraft, Seed } from '@/types'
 import type { Repository } from './repository'
 import { createSampleData } from './sampleData'
@@ -19,8 +19,9 @@ interface Db {
 export const DEMO_USER_ID = 'demo-user'
 
 function load(): Db {
-  const db = readJson<Db>(STORAGE_KEYS.db)
-  if (db) return db
+  const raw = localStorage.getItem(STORAGE_KEYS.db)
+  // 壊れていて読めないときは、サンプルで上書きせずに失敗させる。元の記録を取り戻せるように残すため
+  if (raw) return JSON.parse(raw) as Db
   const sample = createSampleData(DEMO_USER_ID, journalToday())
   writeJson(STORAGE_KEYS.db, sample)
   return sample

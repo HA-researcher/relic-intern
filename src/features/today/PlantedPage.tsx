@@ -37,6 +37,7 @@ function Planted({ seed, seeds, drafts }: { seed: Seed; seeds: Seed[]; drafts: P
 
       <Actions>
         <Button asChild size="lg"><Link to="/">今日はここまで</Link></Button>
+        <Button asChild variant="ghost"><Link to="/" state={{ more: true }}>もう1問答える</Link></Button>
         {seed.body
           ? <Button asChild variant="ghost"><Link to={`/seeds/${seed.id}`}>このタネを見る</Link></Button>
           : <Button asChild variant="ghost"><Link to={`/seeds/${seed.id}/review`}>文章にしておく</Link></Button>}

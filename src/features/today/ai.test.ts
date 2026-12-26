@@ -18,6 +18,18 @@ test('新しい経験についての質問は、続けて聞いても同じに�
   expect(a.question).not.toBe(b.question)
 })
 
+test('続けて答えると、残りの STAR を聞き、なくなったら新しい経験を聞く', async () => {
+  const seed: Seed = { ...seeds[1], occurred_on: '2026-05-09', answers: [] }
+  const asked = []
+  for (;;) {
+    const q = await aiWriter.nextQuestion([seed], TODAY)
+    if (!q.seed_id) break
+    asked.push(q.star)
+    seed.answers = [...seed.answers, { ...seeds[0].answers[0], star: q.star }]
+  }
+  expect(asked).toEqual(['situation', 'task', 'action', 'result'])
+})
+
 test('振り返り文は、メモと回答を原文のまま含む', async () => {
   await Promise.all(seeds.map(async (seed) => {
     const { title, body, tags } = await aiWriter.reflect(seed, 0)

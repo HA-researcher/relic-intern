@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Outlet, useLocation } from 'react-router'
+import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { Meadow } from '@/components/meadow/Meadow'
 import type { PlantInput } from '@/components/meadow/engine'
 import { usePrDrafts, useSeeds } from '@/data/hooks'
@@ -32,6 +32,7 @@ export function RootLayout() {
   return (
     <Meadow plants={plants} ready={!profile || isError || (!!seeds && !!drafts)} open={OPEN.test(pathname)}>
       <Outlet />
+      <ScrollRestoration />
     </Meadow>
   )
 }

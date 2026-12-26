@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ToggleGroup } from '@/components/ui/toggle-group'
 import { useCreatePrDraft, usePrDrafts, useSeeds } from '@/data/hooks'
+import { readComposer, saveComposer } from '@/features/today/composer'
 import { track } from '@/lib/analytics'
 import { formatDate } from '@/lib/date'
 import { missingStars, seedTitle, stageOf } from '@/lib/stage'
@@ -50,9 +51,14 @@ function PrForm({ seeds, drafts }: { seeds: Seed[]; drafts: PrDraft[] }) {
   const navigate = useNavigate()
   const createDraft = useCreatePrDraft()
   const [generating, setGenerating] = useState(false)
-  const [conditions, setConditions] = useState<EditableConditions>({
+  // 条件も、タネの詳細で答えを足して戻ったときのために残す
+  const [conditions, setValue] = useState<EditableConditions>(() => readComposer().pr ?? {
     kind: 'self_pr', target_length: 400, target_company: null, writing_style: 'desu',
   })
+  const setConditions = (next: EditableConditions) => {
+    setValue(next)
+    saveComposer({ pr: next })
+  }
 
   // 選択は URL にも写し、タネの詳細で答えを足して戻っても残るようにする。
   // URL の更新は遅れて届くので、続けて押しても選択が消えないよう、画面では state のほうを使う
@@ -86,6 +92,7 @@ function PrForm({ seeds, drafts }: { seeds: Seed[]; drafts: PrDraft[] }) {
       }
       const sections = await aiWriter.writePr(selected, all, 0)
       const draft = await createDraft.mutateAsync({ ...all, sections, seed_ids: selected.map((s) => s.id) })
+      saveComposer({ pr: undefined })
       track('draft_created', { kind: all.kind, target_length: all.target_length })
       navigate(`/pr/${draft.id}`, { replace: true })
     } catch {

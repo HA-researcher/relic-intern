@@ -4,6 +4,7 @@ import { OwnWords } from '@/components/OwnWords'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { useCreateAnswer, useUpdateAnswer } from '@/data/hooks'
+import { readComposer, saveStar } from '@/features/today/composer'
 import { track } from '@/lib/analytics'
 import { journalToday } from '@/lib/date'
 import type { Answer, STARS } from '@/types'
@@ -17,7 +18,14 @@ interface Props {
 
 /** STAR の1枠。空いていればその場で答えられ、答えてあれば直せる */
 export function StarSlot({ seedId, star, answer }: Props) {
-  const [draft, setDraft] = useState<string | null>(null)
+  const key = answer?.id ?? `${seedId}-${star.id}`
+  const [draft, setText] = useState<string | null>(() => readComposer().stars?.[key] ?? null)
+  // 前の書きかけを開いただけのときは、入力欄へ勝手に移動しない
+  const [opened, setOpened] = useState(false)
+  const setDraft = (body: string | null) => {
+    setText(body)
+    saveStar(key, body)
+  }
   const create = useCreateAnswer()
   const update = useUpdateAnswer()
   const saving = create.isPending || update.isPending
@@ -58,7 +66,10 @@ export function StarSlot({ seedId, star, answer }: Props) {
             variant={answer ? 'ghost' : 'outline'}
             className={answer && '-mr-5'}
             aria-label={`${star.label}${answer ? 'の回答を直す' : 'に答える'}`}
-            onClick={() => setDraft(answer?.body ?? '')}
+            onClick={() => {
+              setOpened(true)
+              setDraft(answer?.body ?? '')
+            }}
           >
             {answer ? '直す' : '答える'}
           </Button>
@@ -74,7 +85,7 @@ export function StarSlot({ seedId, star, answer }: Props) {
           }}
         >
           <Textarea
-            autoFocus
+            autoFocus={opened}
             aria-label={`${star.label}の回答`}
             aria-describedby={id}
             placeholder="話すときの言葉のままで大丈夫です"

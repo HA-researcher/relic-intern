@@ -61,7 +61,8 @@ export function parseMarkdown(text: string): { records: ImportedSeed[]; unreadab
       unreadable++
       continue
     }
-    const memos = split(get(LABELS.memos))
+    const whole = items.filter((i) => i.label === LABELS.memo && i.text.trim()).map((i) => i.text)
+    const memos = whole.length > 0 ? whole : split(get(LABELS.memos))
     const answers: ImportedSeed['answers'] = []
     let asked: { star: string; question: string; date?: string } | null = null
     for (const { label, text: value } of items) {

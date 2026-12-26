@@ -92,6 +92,9 @@ function SeedDetail({ id }: { id: string }) {
           <p className="mt-2 font-note leading-relaxed break-words whitespace-pre-wrap">
             {seed.body}
           </p>
+          <Button asChild variant="ghost" className="mt-1 -ml-5">
+            <Link to={`/seeds/${seed.id}/review`}>文章と強みを直す</Link>
+          </Button>
         </section>
       )}
 

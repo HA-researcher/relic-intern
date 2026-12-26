@@ -64,6 +64,7 @@ test('入りきらない回答は、途中で切らずに丸ごと外す', async
 
   const tooLong = await write([withAnswer('あ'.repeat(300))], { target_length: 200 })
   expect(tooLong).not.toContain('あああ')
+  expect(tooLong).not.toContain('自分の言葉')
 })
 
 test('200字でも、選んだタネすべての行動が入る', async () => {

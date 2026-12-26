@@ -18,7 +18,7 @@ const wordsOf = (seed: Seed) => [...seed.answers.map((a) => a.body), ...seed.mem
 export function splitQuotes(text: string, seeds: Seed[]): TextPart[] {
   const known = seeds.flatMap(wordsOf).sort((a, b) => b.length - a.length).map((w) => `「${escape(w)}」`)
   return text
-    .split(new RegExp(`(${[...known, '「[^「」]*」'].join('|')})`))
+    .split(new RegExp(`(${[...known, '「(?:[^「」]|「[^「」]*」)*」'].join('|')})`))
     .map((part, i) => ({ text: part, quoted: i % 2 === 1 }))
     .filter((part) => part.text)
 }

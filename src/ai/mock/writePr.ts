@@ -137,5 +137,7 @@ export const writePr: AiWriter['writePr'] = async (seeds, conditions, attempt) =
     const next = [...chosen, quote]
     if (lengthOf(compose(next, conditions, attempt)) <= conditions.target_length) chosen = next
   }
-  return addExtras(compose(chosen, conditions, attempt), conditions)
+  const sections = compose(chosen, conditions, attempt)
+  // 引用が1つも入らないときは、つなぎの言葉だけでふくらませない
+  return chosen.length > 0 ? addExtras(sections, conditions) : sections
 }

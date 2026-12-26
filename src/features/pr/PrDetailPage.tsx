@@ -68,6 +68,7 @@ function DraftView({ draft, seeds, onDelete }: { draft: PrDraft; seeds: Seed[]; 
   const text = joinSections(draft.sections)
   const length = countChars(text)
   const over = length - draft.target_length
+  const hasOwnWords = draft.sections.some((s) => splitQuotes(s.text, seeds).some((part) => part.quoted))
 
   const saveSection = async (index: number, value: string) => {
     const sections = value.trim()
@@ -116,6 +117,12 @@ function DraftView({ draft, seeds, onDelete }: { draft: PrDraft; seeds: Seed[]; 
           {over > 0 && `（${over}字オーバー）`}
         </p>
       </div>
+
+      {!hasOwnWords && seeds.some((s) => unusedAnswers(s, draft).length > 0) && (
+        <p className="mt-3 leading-relaxed">
+          この下書きには、まだあなたの言葉が入っていません。文字数の上限を増やして作り直すと、入ることがあります。
+        </p>
+      )}
 
       <div className="mt-3 divide-y rounded-2xl border bg-card px-4">
         {draft.sections.map((section, i) => {

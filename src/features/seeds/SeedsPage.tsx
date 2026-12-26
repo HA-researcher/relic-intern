@@ -1,12 +1,20 @@
+import { CalendarDays, List } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { usePrDrafts, useSeeds } from '@/data/hooks'
 import { Notice } from './Notice'
+import { SeedCalendar } from './SeedCalendar'
 import { filterSeeds } from './seedFilter'
 import { SeedList } from './SeedList'
 import { SeedSearch } from './SeedSearch'
 import { TagFilter } from './TagFilter'
+
+const VIEWS = [
+  { id: 'list', label: '一覧', icon: List },
+  { id: 'calendar', label: 'カレンダー', icon: CalendarDays },
+]
 
 /** 検索条件はすべて URL に持つ。詳細から戻っても、再読み込みしても消えない */
 export function SeedsPage() {
@@ -14,6 +22,7 @@ export function SeedsPage() {
   const { data: drafts = [] } = usePrDrafts()
   const [params, setParams] = useSearchParams()
   const filter = { q: params.get('q') ?? '', tags: params.getAll('tag') }
+  const view = params.get('view') === 'calendar' ? 'calendar' : 'list'
 
   const update = (patch: Record<string, string | string[] | null>) =>
     setParams(
@@ -49,7 +58,29 @@ export function SeedsPage() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">タネ</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">タネ</h1>
+        {seeds.length > 0 && (
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            aria-label="表示の切り替え"
+            value={view}
+            onValueChange={(v) => v && update({ view: v === 'calendar' ? v : null })}
+          >
+            {VIEWS.map(({ id, label, icon: Icon }) => (
+              <ToggleGroupItem
+                key={id}
+                value={id}
+                className="h-11 px-4 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+              >
+                <Icon aria-hidden />
+                {label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        )}
+      </div>
       {seeds.length === 0 ? (
         <Notice title="最初のタネを植えましょう" text="1日1問に答えると、ここに経験が貯まっていきます。">
           <Button asChild size="lg"><Link to="/">今日の1問に答える</Link></Button>
@@ -67,6 +98,14 @@ export function SeedsPage() {
             <Notice title="当てはまるタネがありません" text="言葉を短くするか、タグを減らしてみてください。">
               <Button variant="outline" onClick={() => update({ q: null, tag: null })}>条件をクリア</Button>
             </Notice>
+          ) : view === 'calendar' ? (
+            <SeedCalendar
+              seeds={found}
+              drafts={drafts}
+              month={params.get('month')}
+              day={params.get('day')}
+              onChange={update}
+            />
           ) : (
             <SeedList seeds={found} drafts={drafts} />
           )}

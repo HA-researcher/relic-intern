@@ -97,6 +97,6 @@ export interface Profile {
   id: string
   email: string
   display_name: string
-  /** シーズンパスの期限。未購入は null */
+  /** 1か月パスの期限。未購入は null */
   pass_until: string | null
 }

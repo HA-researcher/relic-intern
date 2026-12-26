@@ -174,7 +174,7 @@ export function SettingsPage() {
         className="flex min-h-16 items-center justify-between gap-4 py-6 outline-none hover:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
         <span>
-          <span className="block font-bold">シーズンパス</span>
+          <span className="block font-bold">1か月パス</span>
           <span className="mt-1 block text-sm text-muted-foreground">
             {isPassActive(passUntil, journalToday()) ? `${formatPassUntil(passUntil)}まで有効` : '記録は無料で使えます'}
           </span>
@@ -187,7 +187,7 @@ export function SettingsPage() {
           ログアウト
         </Button>
         <p className="text-center text-sm text-muted-foreground">
-          タネと下書きは残ります。表示名とシーズンパスは、デモ版では元に戻ります。
+          タネと下書きは残ります。表示名とパスは、デモ版では元に戻ります。
         </p>
       </div>
     </div>

@@ -13,6 +13,7 @@ const FEATURES = [
   { label: 'タネの一覧、検索、カレンダー', free: true },
   { label: '自己PR・ガクチカの下書き作成', free: false },
   { label: '文字数、応募先、文体に合わせた作り分け', free: false },
+  { label: 'ほかのAIに渡せる、記録の書き出し', free: false },
 ]
 
 function Mark({ included }: { included: boolean }) {
@@ -33,7 +34,7 @@ export function PassPage() {
 
   const purchase = async () => {
     await updateProfile({ pass_until: passUntilFrom(today) })
-    toast.success('シーズンパスが有効になりました（デモ）')
+    toast.success('パスが有効になりました（デモ）')
   }
 
   return (
@@ -45,14 +46,14 @@ export function PassPage() {
             設定
           </Link>
         </Button>
-        <h1 className="mt-2 text-2xl font-bold">シーズンパス</h1>
+        <h1 className="mt-2 text-2xl font-bold">1か月パス</h1>
         <p className="mt-2 leading-relaxed text-muted-foreground">
           記録はずっと無料。自己PRを書く時期だけ、パスを使う。
         </p>
       </header>
 
       <table className="w-full">
-        <caption className="sr-only">無料とシーズンパスでできることの比較</caption>
+        <caption className="sr-only">無料とパスでできることの比較</caption>
         <thead>
           <tr className="border-b">
             <th scope="col" className="py-3 pr-3 text-left font-bold">できること</th>
@@ -73,19 +74,25 @@ export function PassPage() {
 
       <section aria-label="購入" className="grid gap-4 border border-print p-5">
         {active ? (
-          <div role="status" className="flex items-center gap-4">
-            <Plant stage="flower" className="size-14" />
-            <div>
-              <p className="font-bold">パスは有効です</p>
-              <p className="mt-1 text-sm text-muted-foreground">{formatPassUntil(passUntil)}まで使えます</p>
+          <>
+            <div role="status" className="flex items-center gap-4">
+              <Plant stage="flower" className="size-14" />
+              <div>
+                <p className="font-bold">パスは有効です</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {formatPassUntil(passUntil)}まで使えます。自動更新はありません。
+                </p>
+              </div>
             </div>
-          </div>
+            <Button asChild variant="outline" className="h-12"><Link to="/export">記録を書き出す</Link></Button>
+          </>
         ) : (
           <>
             <p>
               <span className="text-2xl font-bold">{PASS_PRICE}</span>
               <span className="ml-2 text-muted-foreground">/ {PASS_MONTHS}か月</span>
             </p>
+            <p>1か月でやりきれば、{PASS_PRICE}だけ。自動更新はありません。</p>
             <Button size="lg" onClick={purchase}>
               パスを購入する（デモ）
             </Button>

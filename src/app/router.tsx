@@ -3,6 +3,7 @@ import { LoginPage } from '@/features/account/LoginPage'
 import { PassPage } from '@/features/account/PassPage'
 import { SettingsPage } from '@/features/account/SettingsPage'
 import { SignUpPage } from '@/features/account/SignUpPage'
+import { ExportPage } from '@/features/export/ExportPage'
 import { PrDetailPage } from '@/features/pr/PrDetailPage'
 import { PrListPage } from '@/features/pr/PrListPage'
 import { PrNewPage } from '@/features/pr/PrNewPage'
@@ -29,6 +30,7 @@ export const router = createBrowserRouter([
       { path: 'pr', element: <PrListPage /> },
       { path: 'pr/new', element: <PrNewPage /> },
       { path: 'pr/:id', element: <PrDetailPage /> },
+      { path: 'export', element: <ExportPage /> },
       { path: 'pass', element: <PassPage /> },
       { path: 'settings', element: <SettingsPage /> },
     ],

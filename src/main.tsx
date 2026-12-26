@@ -19,7 +19,17 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <RouterProvider router={router} />
-        <Toaster position="top-center" />
+        <Toaster
+          position="top-center"
+          toastOptions={{
+            style: {
+              background: 'var(--popover)',
+              color: 'var(--popover-foreground)',
+              borderColor: 'var(--border)',
+              fontFamily: 'var(--font-sans)',
+            },
+          }}
+        />
       </AuthProvider>
     </QueryClientProvider>
   </StrictMode>,

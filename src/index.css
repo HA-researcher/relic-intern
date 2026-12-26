@@ -3,65 +3,72 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* 昼: 白い用紙に、緑のインクで刷った罫線と、鉛筆の黒 */
+/* 昼: 空の下の花畑。紺のインクの字 */
 :root {
-  --background: #fbfcfa;
-  --foreground: #26292b;
-  --card: #fbfcfa;
-  --card-foreground: #26292b;
-  --popover: #ffffff;
-  --popover-foreground: #26292b;
-  --primary: #26292b;
-  --primary-foreground: #fbfcfa;
-  --secondary: #e6eee8;
-  --secondary-foreground: #26292b;
-  --muted: #edf2ee;
-  --muted-foreground: #58625d;
-  --accent: #e6eee8;
-  --accent-foreground: #26292b;
-  --destructive: #b3372a;
-  --border: #9fc0ad;
-  --input: #6f9d85;
-  --ring: #2e7a57;
-  --print: #2e7a57;
-  --marker: #ffe66b;
-  --leaf: #8cc29a;
-  --soil: #cdb79b;
-  --kernel: #6b5442;
-  --petal: #7d8be0;
-  --orb: #ffe66b;
-  --hill: #dcebe0;
+  --background: #f4f1e4;
+  --foreground: #1f2c47;
+  --card: #f4f1e4;
+  --card-foreground: #1f2c47;
+  --popover: #fdfaf0;
+  --popover-foreground: #1f2c47;
+  --primary: #1f2c47;
+  --primary-foreground: #fdfaf0;
+  --secondary: #dfe3d8;
+  --secondary-foreground: #1f2c47;
+  --muted: #e6e7da;
+  --muted-foreground: #40506e;
+  --accent: #dfe3d8;
+  --accent-foreground: #1f2c47;
+  --destructive: #a8301f;
+  --border: #aab3b4;
+  --input: #5f7189;
+  --ring: #1f2c47;
+  --print: #4a5d7c;
+  --marker: #ffe27a;
+  --veil: 52%;
+  --earth: #42322a;
+  --earth-foreground: #fbf3e0;
   --radius: 0.1875rem;
 }
 
-/* 夜: 灯りを消した部屋で見る同じ用紙。色味を抑え、文字も真っ白にしない */
+/* 夜: 月明かりの花畑。文字は真っ白にしない */
 .dark {
-  --background: #1d1d1c;
-  --foreground: #dedad0;
-  --card: #1d1d1c;
-  --card-foreground: #dedad0;
-  --popover: #292927;
-  --popover-foreground: #dedad0;
-  --primary: #dedad0;
-  --primary-foreground: #1d1d1c;
-  --secondary: #2f3431;
-  --secondary-foreground: #dedad0;
-  --muted: #272a28;
-  --muted-foreground: #a3a69e;
-  --accent: #2f3431;
-  --accent-foreground: #dedad0;
-  --destructive: #e58f7f;
-  --border: #45554c;
-  --input: #64806f;
-  --ring: #8dbb9f;
-  --print: #8dbb9f;
-  --marker: #5d5526;
-  --leaf: #557f62;
-  --soil: #5b4e40;
-  --kernel: #a68b70;
-  --petal: #6d78c4;
-  --orb: #cdbb6a;
-  --hill: #272e2a;
+  --background: #0c1230;
+  --foreground: #f6f0df;
+  --card: #0c1230;
+  --card-foreground: #f6f0df;
+  --popover: #18204a;
+  --popover-foreground: #f6f0df;
+  --primary: #f4ecd8;
+  --primary-foreground: #1a2036;
+  --secondary: #232d5c;
+  --secondary-foreground: #f6f0df;
+  --muted: #1a2350;
+  --muted-foreground: #ccd3e8;
+  --accent: #232d5c;
+  --accent-foreground: #f6f0df;
+  --destructive: #f2a08f;
+  --border: #46548a;
+  --input: #8492ba;
+  --ring: #f6f0df;
+  --print: #a9b6dc;
+  --marker: #6a5a2e;
+  --veil: 26%;
+  --earth: #141833;
+}
+
+/* 花畑の土の上。昼でも地の色が暗いので、明るい文字とボタンにする */
+.on-meadow [data-actions] {
+  --foreground: var(--earth-foreground);
+  --muted-foreground: var(--earth-foreground);
+  --primary: #f4ecd8;
+  --primary-foreground: #1a2036;
+  --secondary: #f4ecd8;
+  --secondary-foreground: #1a2036;
+  --print: var(--earth-foreground);
+  --ring: var(--earth-foreground);
+  color: var(--earth-foreground);
+  --halo: transparent;
 }
 
 @theme inline {
@@ -85,14 +92,10 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-leaf: var(--leaf);
-  --color-soil: var(--soil);
-  --color-kernel: var(--kernel);
-  --color-petal: var(--petal);
-  --color-orb: var(--orb);
-  --color-hill: var(--hill);
   --color-print: var(--print);
   --color-marker: var(--marker);
+  --color-earth: var(--earth);
+  --color-earth-foreground: var(--earth-foreground);
   --radius-sm: var(--radius);
   --radius-md: var(--radius);
   --radius-lg: var(--radius);
@@ -128,19 +131,18 @@
 [data-state='on'] > .pen-circle,
 [aria-pressed='true'] > .pen-circle { opacity: 1; }
 
-/* 風景の草花が、ゆっくり風に揺れる */
-.sway {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: sway 7s ease-in-out infinite alternate;
-}
-@keyframes sway {
-  from { transform: rotate(-1.5deg); }
-  to { transform: rotate(1.5deg); }
-}
+/* 花畑を見せる画面。文字のある上のほうだけ、空を少し淡くする */
+.sky-veil { background: linear-gradient(color-mix(in srgb, var(--background) var(--veil), transparent), color-mix(in srgb, var(--background) calc(var(--veil) * .8), transparent) 30%, transparent 48%); }
+
+/* 読む画面。花畑は気配だけ残す */
+.page-veil { background: color-mix(in srgb, var(--background) 90%, transparent); }
+
+/* 空の上の文字。風景に重なっても読めるよう、まわりを地の色でにじませる */
+.on-meadow { --halo: color-mix(in srgb, var(--background) 70%, transparent); text-shadow: 0 0 10px var(--halo), 0 0 3px var(--halo); }
+.on-meadow [data-actions] { text-shadow: none; }
+.on-meadow .ruled { --border: color-mix(in srgb, var(--foreground) 55%, transparent); }
 
 @media (prefers-reduced-motion: reduce) {
-  .sway { animation: none; }
   *, ::before, ::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;

@@ -74,7 +74,8 @@ export function SeedCalendar({ seeds, drafts, month: monthParam, day, onChange }
                   {number}
                 </div>
               )
-            const stages = items.map((s) => stageOf(s, drafts))
+            // 複数ある日は、いちばん育っているタネの絵で表す
+            const best = items.map((s) => ({ id: s.id, stage: stageOf(s, drafts) })).sort((a, b) => GROWTH.indexOf(b.stage) - GROWTH.indexOf(a.stage))[0]
             return (
               <button
                 key={date}
@@ -89,10 +90,9 @@ export function SeedCalendar({ seeds, drafts, month: monthParam, day, onChange }
                 )}
               >
                 {number}
-                {/* 複数ある日は、いちばん育っているタネの絵で表す */}
-                <Plant stage={GROWTH.findLast((g) => stages.includes(g))!} className="size-10" />
+                <Plant {...best} className="size-10" />
                 {items.length > 1 && (
-                  <span className="absolute bottom-1 left-1/2 ml-2.5 text-sm font-bold">
+                  <span className="absolute bottom-1 left-1/2 ml-5 text-sm font-bold">
                     {items.length}
                   </span>
                 )}

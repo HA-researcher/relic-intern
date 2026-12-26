@@ -17,7 +17,7 @@ export function AppLayout() {
     <div className="min-h-dvh md:pl-56">
       <nav
         aria-label="メインメニュー"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-print bg-background pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-56 md:border-t-0 md:border-r md:px-3 md:py-6"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-earth-foreground/25 bg-earth pb-[env(safe-area-inset-bottom)] text-earth-foreground md:inset-y-0 md:right-auto md:w-56 md:border-t-0 md:bg-transparent md:text-foreground md:px-3 md:py-6"
       >
         <p className="mb-8 hidden px-3 font-note text-2xl font-semibold md:block">タネノート</p>
         <ul className="flex md:flex-col md:gap-1">
@@ -29,7 +29,7 @@ export function AppLayout() {
                 className={({ isActive }) =>
                   cn(
                     '-mt-px flex h-14 items-center justify-center border-t-[3px] text-[0.9375rem] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset md:mt-0 md:h-12 md:justify-start md:border-t-0 md:border-l-[3px] md:px-3 md:text-base',
-                    isActive ? 'border-foreground font-bold' : 'border-transparent text-muted-foreground hover:text-foreground',
+                    isActive ? 'border-current font-bold' : 'border-transparent opacity-80 hover:opacity-100',
                   )
                 }
               >
@@ -39,7 +39,7 @@ export function AppLayout() {
           ))}
         </ul>
       </nav>
-      <main className="mx-auto w-full max-w-3xl px-5 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 md:py-10">
+      <main className="mx-auto w-full max-w-3xl px-5 pt-6 pb-[calc(5rem+env(safe-area-inset-bottom))] md:px-8 md:py-10">
         <Outlet />
       </main>
       <ScrollRestoration />

@@ -18,9 +18,12 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Checkbox } from '@/components/ui/checkbox'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { demoData } from '@/data/localRepository'
 import { journalToday } from '@/lib/date'
+import { SEASONS } from '@/components/meadow/palette'
+import { setScene, useScene } from '@/lib/scene'
 import { getTheme, setTheme, type Theme } from '@/lib/theme'
 import { ignoreComposingEnter } from './ignoreComposingEnter'
 import { formatPassUntil, isPassActive } from './pass'
@@ -98,6 +101,34 @@ function ThemeSection() {
   )
 }
 
+function SceneSection() {
+  const { season, bugs } = useScene()
+  const change = (value: string) => {
+    if (value) setScene({ season: value === 'now' ? null : (Number(value) as 0 | 1 | 2 | 3) })
+  }
+  return (
+    <Section title="花畑">
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        value={season === null ? 'now' : String(season)}
+        onValueChange={change}
+        aria-label="花畑の季節"
+        className="w-full"
+      >
+        <ToggleGroupItem value="now" className="h-12 flex-[2]">今の季節</ToggleGroupItem>
+        {SEASONS.map((name, i) => (
+          <ToggleGroupItem key={name} value={String(i)} className="h-12 flex-1">{name}</ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+      <Label className="flex min-h-11 items-center gap-3 text-base font-normal">
+        <Checkbox checked={bugs} onCheckedChange={(on) => setScene({ bugs: on === true })} />
+        ちょうちょと蛍を出す
+      </Label>
+    </Section>
+  )
+}
+
 function ConfirmButton({
   label,
   title,
@@ -169,6 +200,7 @@ export function SettingsPage() {
       <h1 className="pb-4 text-2xl font-bold">設定</h1>
       <ProfileSection />
       <ThemeSection />
+      <SceneSection />
       <Link
         to="/pass"
         className="flex min-h-16 items-center justify-between gap-4 py-6 outline-none hover:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"

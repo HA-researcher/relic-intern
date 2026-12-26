@@ -34,10 +34,11 @@ export function SignUpPage() {
         </ol>
       </section>
       <section aria-label="新規登録" className="grid gap-4">
-        <AuthForm mode="signup" onSubmit={({ name, email, password }) => signUp(name, email, password)} />
-        <Button asChild variant="ghost">
-          <Link to="/login">登録済みの方はログイン</Link>
-        </Button>
+        <AuthForm mode="signup" onSubmit={({ name, email, password }) => signUp(name, email, password)}>
+          <Button asChild variant="ghost">
+            <Link to="/login">登録済みの方はログイン</Link>
+          </Button>
+        </AuthForm>
       </section>
     </main>
   )

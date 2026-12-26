@@ -15,7 +15,7 @@ function SeedRow({ seed, drafts }: { seed: Seed; drafts: PrDraft[] }) {
       state={{ fromList: true }}
       className="group flex gap-4 rounded-xl py-5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
-      <Plant stage={stage} className="size-16" />
+      <Plant stage={stage} id={seed.id} className="size-16" />
       <div className="min-w-0 flex-1">
         <p className="text-sm text-muted-foreground">
           {formatDate(seed.occurred_on)}・{STAGE_LABEL[stage]}・STAR {filled}/{STARS.length}

@@ -1,5 +1,4 @@
 import { Link, useParams } from 'react-router'
-import { Landscape } from '@/components/Landscape'
 import { Button } from '@/components/ui/button'
 import { usePrDrafts } from '@/data/hooks'
 import { formatDate, journalToday } from '@/lib/date'
@@ -24,11 +23,9 @@ function Planted({ seed, seeds, drafts }: { seed: Seed; seeds: Seed[]; drafts: P
   const stage = stageOf(seed, drafts)
   const isToday = seed.occurred_on === journalToday()
   const words = [...seed.answers].sort((a, b) => b.created_at.localeCompare(a.created_at))[0]?.body
-  const others = seeds.filter((s) => s.id !== seed.id).map((s) => stageOf(s, drafts))
 
   return (
-    <Screen>
-      <Landscape stages={[stage, ...others]} className="h-60 md:h-72" />
+    <Screen meadow>
       <PageStrip left={formatDate(seed.occurred_on)} right={`貯まったタネ ${seeds.length}`} />
       <h1 className="mt-6 text-xl leading-relaxed font-bold md:text-2xl">
         {isToday ? '今日の経験が、将来の自己PRのタネになりました' : 'この日の経験に、言葉がひとつ増えました'}
@@ -37,7 +34,6 @@ function Planted({ seed, seeds, drafts }: { seed: Seed; seeds: Seed[]; drafts: P
         {words ?? seedTitle(seed)}
       </blockquote>
       <p className="mt-4 text-muted-foreground">{NEXT[stage](missingStars(seed).length)}</p>
-
 
       <Actions>
         <Button asChild size="lg"><Link to="/">今日はここまで</Link></Button>

@@ -149,6 +149,7 @@ function BgmSection() {
         <ToggleGroupItem value="on" className="h-12 flex-1">流す</ToggleGroupItem>
         <ToggleGroupItem value="off" className="h-12 flex-1">流さない</ToggleGroupItem>
       </ToggleGroup>
+      <p className="text-sm text-muted-foreground">曲：融合奏</p>
     </Section>
   )
 }

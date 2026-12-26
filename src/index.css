@@ -3,70 +3,70 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* 昼: 朝の畑。明るい若葉色の紙に、濃い葉の緑 */
+/* 昼: 白い用紙に、緑のインクで刷った罫線と、鉛筆の黒 */
 :root {
-  --background: #eef1e6;
-  --foreground: #2a3126;
-  --card: #fafbf5;
-  --card-foreground: #2a3126;
-  --popover: #fafbf5;
-  --popover-foreground: #2a3126;
-  --primary: #3f6138;
-  --primary-foreground: #fafbf5;
-  --secondary: #dfe6d3;
-  --secondary-foreground: #2a3126;
-  --muted: #e4e9da;
-  --muted-foreground: #58634f;
-  --accent: #dbe4cd;
-  --accent-foreground: #2a3126;
-  --destructive: #a8402c;
-  --border: #d0d8c2;
-  --input: #aab59b;
-  --ring: #5f8a4a;
-  --leaf: #5f8a4a;
-  --soil: #a5835f;
-  --kernel: #6d4a2c;
-  --petal: #dd8040;
-  --orb: #f1d08c;
-  --hill-far: #dfe7d2;
-  --hill-mid: #cbd9b9;
-  --hill-near: #b3c79d;
-  --radius: 0.875rem;
+  --background: #fbfcfa;
+  --foreground: #26292b;
+  --card: #fbfcfa;
+  --card-foreground: #26292b;
+  --popover: #ffffff;
+  --popover-foreground: #26292b;
+  --primary: #26292b;
+  --primary-foreground: #fbfcfa;
+  --secondary: #e6eee8;
+  --secondary-foreground: #26292b;
+  --muted: #edf2ee;
+  --muted-foreground: #58625d;
+  --accent: #e6eee8;
+  --accent-foreground: #26292b;
+  --destructive: #b3372a;
+  --border: #9fc0ad;
+  --input: #6f9d85;
+  --ring: #2e7a57;
+  --print: #2e7a57;
+  --marker: #ffe66b;
+  --leaf: #8cc29a;
+  --soil: #cdb79b;
+  --kernel: #6b5442;
+  --petal: #7d8be0;
+  --orb: #ffe66b;
+  --hill: #dcebe0;
+  --radius: 0.1875rem;
 }
 
-/* 夜: 枕元の灯りに照らされた畑。青い光を抑えた緑がかった闇と灯りの色 */
+/* 夜: 灯りを消した部屋で見る同じ用紙。色味を抑え、文字も真っ白にしない */
 .dark {
-  --background: #1b201a;
-  --foreground: #ece5d3;
-  --card: #252b23;
-  --card-foreground: #ece5d3;
-  --popover: #2a3128;
-  --popover-foreground: #ece5d3;
-  --primary: #ecb968;
-  --primary-foreground: #2b200d;
-  --secondary: #333b2f;
-  --secondary-foreground: #ece5d3;
-  --muted: #2b3228;
-  --muted-foreground: #abaf9a;
-  --accent: #38412f;
-  --accent-foreground: #ece5d3;
-  --destructive: #ec9a80;
-  --border: #38402f;
-  --input: #5c6652;
-  --ring: #ecb968;
-  --leaf: #a8c686;
-  --soil: #594636;
-  --kernel: #d6a978;
-  --petal: #f0b069;
-  --orb: #eadcb4;
-  --hill-far: #222a21;
-  --hill-mid: #293427;
-  --hill-near: #33412f;
+  --background: #1d1d1c;
+  --foreground: #dedad0;
+  --card: #1d1d1c;
+  --card-foreground: #dedad0;
+  --popover: #292927;
+  --popover-foreground: #dedad0;
+  --primary: #dedad0;
+  --primary-foreground: #1d1d1c;
+  --secondary: #2f3431;
+  --secondary-foreground: #dedad0;
+  --muted: #272a28;
+  --muted-foreground: #a3a69e;
+  --accent: #2f3431;
+  --accent-foreground: #dedad0;
+  --destructive: #e58f7f;
+  --border: #45554c;
+  --input: #64806f;
+  --ring: #8dbb9f;
+  --print: #8dbb9f;
+  --marker: #5d5526;
+  --leaf: #557f62;
+  --soil: #5b4e40;
+  --kernel: #a68b70;
+  --petal: #6d78c4;
+  --orb: #cdbb6a;
+  --hill: #272e2a;
 }
 
 @theme inline {
-  --font-sans: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', sans-serif;
-  --font-note: 'Klee One', 'Zen Maru Gothic', sans-serif;
+  --font-sans: 'BIZ UDPGothic', 'Hiragino Sans', sans-serif;
+  --font-note: 'Klee One', 'BIZ UDPGothic', sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -90,13 +90,14 @@
   --color-kernel: var(--kernel);
   --color-petal: var(--petal);
   --color-orb: var(--orb);
-  --color-hill-far: var(--hill-far);
-  --color-hill-mid: var(--hill-mid);
-  --color-hill-near: var(--hill-near);
-  --radius-sm: calc(var(--radius) - 6px);
-  --radius-md: calc(var(--radius) - 4px);
+  --color-hill: var(--hill);
+  --color-print: var(--print);
+  --color-marker: var(--marker);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 2px);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
 }
 
 @layer base {
@@ -112,9 +113,20 @@
   button:not(:disabled), [role='button'] { cursor: pointer; }
 }
 
-/* 植物の成長 */
-.plant-stem { transition: stroke-dashoffset 900ms cubic-bezier(0.3, 0.8, 0.3, 1); }
-.plant-part { transition: transform 700ms cubic-bezier(0.3, 1.3, 0.5, 1) 250ms, opacity 300ms 250ms; }
+/* 便箋の罫線。文字の行送りと罫線の間隔をそろえる */
+.ruled {
+  line-height: 2.5rem;
+  background-image: repeating-linear-gradient(transparent 0 calc(2.5rem - 1px), var(--border) calc(2.5rem - 1px) 2.5rem);
+  background-attachment: local;
+}
+
+/* 蛍光ペン。文字の下半分だけに引く */
+.marker { background: linear-gradient(transparent 58%, var(--marker) 58% 94%, transparent 94%); }
+
+/* 選択肢を、ペンで丸く囲む */
+.pen-circle { opacity: 0; }
+[data-state='on'] > .pen-circle,
+[aria-pressed='true'] > .pen-circle { opacity: 1; }
 
 /* 風景の草花が、ゆっくり風に揺れる */
 .sway {
@@ -123,8 +135,8 @@
   animation: sway 7s ease-in-out infinite alternate;
 }
 @keyframes sway {
-  from { transform: rotate(-2.5deg); }
-  to { transform: rotate(2.5deg); }
+  from { transform: rotate(-1.5deg); }
+  to { transform: rotate(1.5deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {

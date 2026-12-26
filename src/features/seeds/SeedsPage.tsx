@@ -1,4 +1,3 @@
-import { CalendarDays, List } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { LoadError, Loading } from '@/components/LoadState'
 import { Button } from '@/components/ui/button'
@@ -12,8 +11,8 @@ import { SeedSearch } from './SeedSearch'
 import { TagFilter } from './TagFilter'
 
 const VIEWS = [
-  { id: 'list', label: '一覧', icon: List },
-  { id: 'calendar', label: 'カレンダー', icon: CalendarDays },
+  { id: 'list', label: '一覧' },
+  { id: 'calendar', label: 'カレンダー' },
 ]
 
 /** 検索条件はすべて URL に持つ。詳細から戻っても、再読み込みしても消えない */
@@ -55,13 +54,12 @@ export function SeedsPage() {
             value={view}
             onValueChange={(v) => v && update({ view: v === 'calendar' ? v : null })}
           >
-            {VIEWS.map(({ id, label, icon: Icon }) => (
+            {VIEWS.map(({ id, label }) => (
               <ToggleGroupItem
                 key={id}
                 value={id}
                 className="h-11 px-4"
               >
-                <Icon aria-hidden />
                 {label}
               </ToggleGroupItem>
             ))}

@@ -1,7 +1,6 @@
 import { Link } from 'react-router'
 import { LoadError, Loading } from '@/components/LoadState'
 import { Plant } from '@/components/Plant'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { usePrDrafts } from '@/data/hooks'
 import { formatDate, toDateKey } from '@/lib/date'
@@ -45,7 +44,7 @@ function DraftCard({ draft }: { draft: PrDraft }) {
       >
         <span className="flex flex-wrap items-center gap-2">
           <span className="font-bold underline-offset-4 group-hover:underline">{PR_KIND_LABEL[draft.kind]}</span>
-          {draft.strength && <Badge variant="secondary">{draft.strength}</Badge>}
+          {draft.strength && <span className="border border-input px-2 text-sm">{draft.strength}</span>}
           {draft.target_company && <span className="text-sm break-all">{draft.target_company}</span>}
         </span>
         <span className="line-clamp-2 leading-relaxed">{text}</span>

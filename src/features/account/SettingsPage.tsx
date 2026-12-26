@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { ChevronRight, LogOut, Moon, Sun } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
@@ -88,10 +88,10 @@ function ThemeSection() {
         className="w-full"
       >
         <ToggleGroupItem value="dark" className="h-12 flex-1">
-          <Moon aria-hidden />夜
+          夜
         </ToggleGroupItem>
         <ToggleGroupItem value="light" className="h-12 flex-1">
-          <Sun aria-hidden />昼
+          昼
         </ToggleGroupItem>
       </ToggleGroup>
     </Section>
@@ -184,7 +184,6 @@ export function SettingsPage() {
       <DataSection />
       <div className="grid gap-2 pt-6">
         <Button variant="outline" className="h-12" onClick={() => void signOut()}>
-          <LogOut aria-hidden />
           ログアウト
         </Button>
         <p className="text-center text-sm text-muted-foreground">

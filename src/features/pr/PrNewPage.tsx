@@ -97,7 +97,7 @@ function PrForm({ seeds, drafts }: { seeds: Seed[]; drafts: PrDraft[] }) {
       <h1 className="text-2xl font-bold">下書きを作る</h1>
       <p className="mt-2 text-muted-foreground">あなたの言葉はそのまま引用し、つなぎの言葉だけを足します。</p>
 
-      <Step title="伝えたい強みを選ぶ">
+      <Step title="伝えたい強みに○">
         <ToggleGroup
           type="single"
           variant="outline"
@@ -196,7 +196,7 @@ function SeedOption({ seed, drafts, checked, main, disabled, onChange }: {
           checked={checked}
           disabled={disabled}
           onCheckedChange={(v) => onChange(v === true)}
-          className="mt-0.5 size-6 rounded-md"
+          className="mt-0.5 size-6"
         />
         <span className="grid min-w-0 flex-1 gap-1">
           <span className="font-bold break-words">{seedTitle(seed)}</span>

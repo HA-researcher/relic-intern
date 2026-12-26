@@ -6,8 +6,15 @@ import { useSeeds } from '@/data/hooks'
 import { cn } from '@/lib/utils'
 import type { Seed } from '@/types'
 
-/** 風景を、本文の左右の余白まで広げて画面の上に置く */
-export const SCENE = '-mx-5 -mt-6 w-[calc(100%+2.5rem)] md:mx-0 md:mt-0 md:w-full md:rounded-2xl'
+/** 絵日記の「絵」の欄の下に付く、日付などの記入欄 */
+export function PageStrip({ left, right }: { left: ReactNode; right: ReactNode }) {
+  return (
+    <div className="flex border border-t-0 border-print text-sm">
+      <p className="flex-1 px-3 py-2">{left}</p>
+      <p className="border-l border-print px-3 py-2">{right}</p>
+    </div>
+  )
+}
 
 /** スマホでは画面の高さいっぱいに広げ、Actions を親指の届く下寄りに置く */
 export function Screen({ children, className }: { children: ReactNode; className?: string }) {

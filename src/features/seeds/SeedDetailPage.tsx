@@ -81,7 +81,7 @@ function SeedDetail({ id }: { id: string }) {
           <p className="text-sm text-muted-foreground">{formatDate(seed.occurred_on)}・{STAGE_LABEL[stage]}</p>
           <h1 className="mt-1 text-2xl font-bold break-words">{seed.title || <OwnWords>{title}</OwnWords>}</h1>
           <ul aria-label="タグ" className="mt-2 flex flex-wrap gap-1.5 empty:hidden">
-            {seed.tags.map((tag) => <li key={tag} className="rounded-full border px-3 py-0.5 text-sm">{tag}</li>)}
+            {seed.tags.map((tag) => <li key={tag} className="border border-input px-2 py-0.5 text-sm">{tag}</li>)}
           </ul>
         </div>
       </header>
@@ -100,7 +100,7 @@ function SeedDetail({ id }: { id: string }) {
           <h2 className="font-bold">その日のメモ</h2>
           <ul className="mt-2 flex flex-wrap gap-2">
             {seed.memos.map((memo, i) => (
-              <li key={i} className="max-w-full rounded-full bg-accent px-3 py-1 font-note break-words">{memo}</li>
+              <li key={i} className="max-w-full border border-input px-2.5 py-1 font-note font-semibold break-words">{memo}</li>
             ))}
           </ul>
           {seed.aspects.length > 0 && (
@@ -112,7 +112,7 @@ function SeedDetail({ id }: { id: string }) {
       )}
 
       <section className="mt-8">
-        <h2 className="font-bold">あなたの言葉（STAR）</h2>
+        <h2 className="font-bold">あなたの言葉</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {missing.length > 0
             ? `あと${missing.length}つ答えると、自己PRの材料がそろいます。`

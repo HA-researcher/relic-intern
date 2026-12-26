@@ -1,3 +1,4 @@
+import { PenCircle } from '@/components/PenCircle'
 import { cn } from '@/lib/utils'
 import type { Seed } from '@/types'
 import { filterSeeds, usedTags, type SeedFilter } from './seedFilter'
@@ -18,7 +19,7 @@ export function TagFilter({ seeds, filter, onChange }: Props) {
     <div
       role="group"
       aria-label="タグで絞り込む"
-      className="-mx-5 flex gap-2 overflow-x-auto px-5 py-1 md:mx-0 md:flex-wrap md:px-0"
+      className="-mx-5 flex gap-1 overflow-x-auto px-3 py-1 md:mx-0 md:flex-wrap md:px-0"
     >
       {all.map((tag) => {
         const on = tags.includes(tag)
@@ -31,11 +32,12 @@ export function TagFilter({ seeds, filter, onChange }: Props) {
             disabled={!on && count === 0}
             onClick={() => onChange(on ? tags.filter((t) => t !== tag) : [...tags, tag])}
             className={cn(
-              'h-11 shrink-0 rounded-full border px-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
-              on ? 'border-foreground bg-secondary font-bold' : 'enabled:hover:bg-accent',
+              'relative h-11 shrink-0 px-3.5 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
+              on ? 'font-bold' : 'enabled:hover:underline',
             )}
           >
             {tag} <span className="tabular-nums">{count}</span>
+            <PenCircle />
           </button>
         )
       })}

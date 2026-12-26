@@ -4,6 +4,7 @@ import { OwnWords } from '@/components/OwnWords'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { useCreateAnswer, useUpdateAnswer } from '@/data/hooks'
+import { track } from '@/lib/analytics'
 import { journalToday } from '@/lib/date'
 import type { Answer, STARS } from '@/types'
 
@@ -36,7 +37,10 @@ export function StarSlot({ seedId, star, answer }: Props) {
   const save = async (body: string) => {
     try {
       if (answer) await update.mutateAsync({ id: answer.id, body })
-      else await create.mutateAsync({ seed_id: seedId, star: star.id, question, body, answered_on: journalToday() })
+      else {
+        await create.mutateAsync({ seed_id: seedId, star: star.id, question, body, answered_on: journalToday() })
+        track('answer_saved', { deepening: true })
+      }
       setDraft(null)
       toast.success('回答を残しました')
     } catch {

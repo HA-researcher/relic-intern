@@ -33,13 +33,16 @@ npm run dev
 | `/memo` | 単語でメモする |
 | `/seeds/:id/review` | 文章を確認する |
 | `/seeds/:id/planted` | 達成画面 |
+| `/privacy` | プライバシーポリシー（問い合わせ先は公開前に記入） |
 | `/seeds` | タネの一覧、カレンダー、検索 |
 | `/seeds/:id` | タネの詳細 |
 | `/pr` | 自己PR、ガクチカの下書き一覧 |
 | `/pr/new` | 下書きを作る |
 | `/pr/:id` | 下書きの確認、編集、コピー |
 | `/settings` | 設定 |
-| `/pass` | シーズンパス（決済なし） |
+| `/export` | 記録を Markdown で書き出す（ベータ版は無料） |
+| `/import` | 書き出した記録や、AI が整理した記録を取り込む（無料） |
+| `/pass` | ベータ版の案内と、製品版の料金の予定（1か月500円の仮説） |
 
 設計の資料: [ビジュアルの方針](docs/DESIGN.md)、[作業分担の記録](docs/WORK_PLAN.md)
 
@@ -58,15 +61,32 @@ npm run dev
 
 | テーブル | 内容 |
 |---|---|
-| `profiles` | ユーザー、シーズンパスの期限 |
+| `profiles` | ユーザー、1か月パスの期限 |
 | `seeds` | 経験1つにつき1行。メモ、観点、タイトル、振り返り文、タグ |
 | `answers` | 1日1問への回答。STAR のどれか1つに対応し、本人の言葉を原文のまま持つ |
 | `pr_drafts` | 自己PR、ガクチカの下書きと作成条件。本文は STAR の段落ごと |
 | `pr_draft_seeds` | 下書きに使ったタネ（いまは `pr_drafts.seed_ids` で代用） |
 
+## ベータ版から製品版へ
+
+- ベータ版のあいだは `src/features/account/pass.ts` の `BETA` を `true` にし、全機能を無料にする
+- 記録は公開先の URL ごとにブラウザへ保存される。**ベータ版を終えても、書き出しが終わるまで同じ URL で公開し続ける**
+- 製品版は `/export` の形式を取り込めるようにする（`src/features/export/parse.ts`）。自己PRの下書きは含まれない
+
+## アクセス解析（Google アナリティクス）
+
+1. GA4 で「ウェブ」のデータストリームを作り、**拡張計測機能をオフ**にする（オンのままだと、検索語の入った URL が自動で送られるおそれがある）
+2. Vercel の Environment Variables（Production だけ）に `VITE_GA_ID` として測定 ID（`G-` で始まる）を入れ、デプロイし直す
+3. TikTok に貼る URL に、動画ごとの印を付ける: `/signup?utm_source=tiktok&utm_medium=social&utm_campaign=launch&utm_content=a`
+
+送る内容は `src/lib/analytics.ts` の `Events` と画面の種類だけ。日記の中身、検索語、タネの ID、名前、メールアドレスは送らない。`VITE_GA_ID` がなければ何も読み込まない。
+
 ## Supabase への接続
+
+パスの判定は、いまは画面側だけです。課金を始めるときは、`pass_until` を本人が書き換えられないようにし、サーバー側でも確かめます。
 
 1. 上の表のテーブルを作り、本人の行だけ読み書きできるように RLS を設定する
 2. `src/data/repository.ts` と同じ形の実装を作り、`src/data/index.ts` で差し替える
 3. `src/app/auth.tsx` の中身を `supabase.auth` に置き換える
-4. AI は、API キーを隠すため Supabase Edge Functions で呼び、`src/ai/index.ts` で差し替える。本人の回答を書き換えない約束（`src/ai/writer.ts`）を守る
+4. データの置き場所と渡す相手が変わるので、`src/features/account/PrivacyPage.tsx` を直す
+5. AI は、API キーを隠すため Supabase Edge Functions で呼び、`src/ai/index.ts` で差し替える。本人の回答を書き換えない約束（`src/ai/writer.ts`）を守る

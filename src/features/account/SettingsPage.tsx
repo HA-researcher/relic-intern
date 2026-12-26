@@ -21,12 +21,13 @@ import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { demoData } from '@/data/localRepository'
+import { analyticsAllowed, analyticsAvailable, setAnalyticsAllowed } from '@/lib/analytics'
 import { journalToday } from '@/lib/date'
 import { SEASONS } from '@/components/meadow/palette'
 import { setScene, useScene } from '@/lib/scene'
 import { getTheme, setTheme, type Theme } from '@/lib/theme'
 import { ignoreComposingEnter } from './ignoreComposingEnter'
-import { formatPassUntil, isPassActive } from './pass'
+import { BETA, formatPassUntil, isPassActive } from './pass'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   const id = useId()
@@ -170,7 +171,7 @@ function DataSection() {
     toast.success(message)
   }
   return (
-    <Section title="デモのデータ">
+    <Section title="データの保存場所">
       <p className="text-sm text-muted-foreground">タネと下書きは、このブラウザの中だけに保存されています。</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <ConfirmButton
@@ -192,6 +193,44 @@ function DataSection() {
   )
 }
 
+function AnalyticsSection() {
+  const [allowed, setAllowed] = useState(analyticsAllowed)
+  const change = (value: string) => {
+    if (!value) return
+    setAnalyticsAllowed(value === 'on')
+    setAllowed(value === 'on')
+  }
+  return (
+    <Section title="使われ方の計測">
+      <p className="text-sm leading-relaxed">
+        アプリを良くするため、開いた画面と、保存や書き出しなどの操作を Google アナリティクスに送ります。書いた内容、検索した言葉、名前、メールアドレスは送りません。
+      </p>
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        value={allowed ? 'on' : 'off'}
+        onValueChange={change}
+        aria-label="使われ方の計測"
+        className="w-full"
+      >
+        <ToggleGroupItem value="on" className="h-12 flex-1">送る</ToggleGroupItem>
+        <ToggleGroupItem value="off" className="h-12 flex-1">送らない</ToggleGroupItem>
+      </ToggleGroup>
+    </Section>
+  )
+}
+
+function TransferSection() {
+  return (
+    <Section title="記録の整理と引き継ぎ">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Button asChild variant="outline" className="h-12"><Link to="/export">記録を書き出す</Link></Button>
+        <Button asChild variant="outline" className="h-12"><Link to="/import">記録を取り込む</Link></Button>
+      </div>
+    </Section>
+  )
+}
+
 export function SettingsPage() {
   const { profile, signOut } = useAuth()
   const passUntil = profile?.pass_until ?? null
@@ -206,21 +245,24 @@ export function SettingsPage() {
         className="flex min-h-16 items-center justify-between gap-4 py-6 outline-none hover:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
         <span>
-          <span className="block font-bold">シーズンパス</span>
+          <span className="block font-bold">{BETA ? 'ベータ版' : '1か月パス'}</span>
           <span className="mt-1 block text-sm text-muted-foreground">
-            {isPassActive(passUntil, journalToday()) ? `${formatPassUntil(passUntil)}まで有効` : '記録は無料で使えます'}
+            {BETA ? 'すべての機能を無料で使えます' : isPassActive(passUntil, journalToday()) ? `${formatPassUntil(passUntil)}まで有効` : '記録は無料で使えます'}
           </span>
         </span>
         <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
       </Link>
+      <TransferSection />
+      {analyticsAvailable && <AnalyticsSection />}
       <DataSection />
       <div className="grid gap-2 pt-6">
         <Button variant="outline" className="h-12" onClick={() => void signOut()}>
           ログアウト
         </Button>
         <p className="text-center text-sm text-muted-foreground">
-          タネと下書きは残ります。表示名とシーズンパスは、デモ版では元に戻ります。
+          タネと下書きは残ります。{BETA ? '表示名' : '表示名とパス'}は消えます。
         </p>
+        <Button asChild variant="ghost"><Link to="/privacy">プライバシーポリシー</Link></Button>
       </div>
     </div>
   )

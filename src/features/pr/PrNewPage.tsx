@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ToggleGroup } from '@/components/ui/toggle-group'
 import { useCreatePrDraft, usePrDrafts, useSeeds } from '@/data/hooks'
+import { track } from '@/lib/analytics'
 import { formatDate } from '@/lib/date'
 import { missingStars, seedTitle, stageOf } from '@/lib/stage'
 import { cn, countChars } from '@/lib/utils'
@@ -85,6 +86,7 @@ function PrForm({ seeds, drafts }: { seeds: Seed[]; drafts: PrDraft[] }) {
       }
       const sections = await aiWriter.writePr(selected, all, 0)
       const draft = await createDraft.mutateAsync({ ...all, sections, seed_ids: selected.map((s) => s.id) })
+      track('draft_created', { kind: all.kind, target_length: all.target_length })
       navigate(`/pr/${draft.id}`, { replace: true })
     } catch {
       toast.error('下書きを作れませんでした。もう一度お試しください。')

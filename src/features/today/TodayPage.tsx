@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { useCreateAnswer, useCreateSeed, useSeeds } from '@/data/hooks'
+import { track } from '@/lib/analytics'
 import { formatDate, journalToday } from '@/lib/date'
 import { missingStars, seedTitle } from '@/lib/stage'
 import { STARS, type Seed } from '@/types'
@@ -116,6 +117,7 @@ function Ask({ seeds, today, saving, setSaving, onRest }: {
         update(draft)
       }
       await createAnswer.mutateAsync({ seed_id, star: q.star, question: q.question, body, answered_on: today })
+      track('answer_saved', { deepening: q.seed_id !== null })
       saveComposer({ answer: undefined })
       if (field.current) fly(field.current, body, seed_id)
       void navigate(`/seeds/${seed_id}/planted`)

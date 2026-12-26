@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup } from '@/components/ui/toggle-group'
 import { useCreateSeed } from '@/data/hooks'
+import { track } from '@/lib/analytics'
 import { formatDate, journalToday } from '@/lib/date'
 import { ASPECTS, type Aspect } from '@/types'
 import { hasMemoDraft, readComposer, saveComposer, type MemoDraft } from './composer'
@@ -51,6 +52,7 @@ export function MemoPage() {
     setSaving(true)
     try {
       const seed = await createSeed.mutateAsync({ occurred_on: draft.date, memos: allWords, aspects: draft.aspects })
+      track('memo_saved')
       saveComposer({ memo: undefined })
       void navigate(`/seeds/${seed.id}/${next}`, { replace: true })
     } catch {

@@ -69,6 +69,7 @@ export function SeedsPage() {
       {seeds.length === 0 ? (
         <Notice title="最初のタネを植えましょう" text="1日1問に答えると、ここに経験が貯まっていきます。">
           <Button asChild size="lg" className="w-full sm:w-auto"><Link to="/">今日の1問に答える</Link></Button>
+          <Button asChild variant="ghost"><Link to="/import">書き出した記録を取り込む</Link></Button>
         </Notice>
       ) : (
         <>
@@ -76,9 +77,12 @@ export function SeedsPage() {
             <SeedSearch q={filter.q} onSearch={(q) => update({ q })} />
             <TagFilter seeds={seeds} filter={filter} onChange={(tag) => update({ tag })} />
           </div>
-          <p role="status" className="mt-4 text-sm text-muted-foreground">
-            {filtering ? `${found.length}件見つかりました` : `これまでに${seeds.length}個のタネが貯まりました`}
-          </p>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3">
+            <p role="status" className="text-sm text-muted-foreground">
+              {filtering ? `${found.length}件見つかりました` : `これまでに${seeds.length}個のタネが貯まりました`}
+            </p>
+            <Button asChild variant="ghost" className="px-0"><Link to="/export">すべて書き出す</Link></Button>
+          </div>
           {found.length === 0 ? (
             <Notice title="当てはまるタネがありません" text="言葉を短くするか、タグを減らしてみてください。">
               <Button variant="outline" onClick={() => update({ q: null, tag: null })}>条件をクリア</Button>

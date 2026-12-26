@@ -17,8 +17,8 @@ export function SignUpPage() {
   return (
     <main className="mx-auto grid min-h-dvh w-full max-w-md content-center gap-8 px-5 pt-8 pb-[calc(2rem+env(safe-area-inset-bottom))] md:max-w-4xl md:grid-cols-2 md:items-center md:gap-16">
       <section>
-        <p className="text-sm font-bold text-primary">タネノート</p>
-        <h1 className="mt-1 text-2xl font-bold md:text-3xl">毎日の1分が、自己PRになる</h1>
+        <p className="text-sm font-bold text-muted-foreground">タネノート</p>
+        <h1 className="mt-1 text-2xl font-bold">毎日の1分が、自己PRになる</h1>
         <ol className="mt-6 grid gap-5">
           {STEPS.map(({ stage, title, text }, i) => (
             <li key={stage} className="flex items-center gap-4">
@@ -35,7 +35,7 @@ export function SignUpPage() {
       </section>
       <section aria-label="新規登録" className="grid gap-4">
         <AuthForm mode="signup" onSubmit={({ name, email, password }) => signUp(name, email, password)} />
-        <Button asChild variant="link">
+        <Button asChild variant="ghost">
           <Link to="/login">登録済みの方はログイン</Link>
         </Button>
       </section>

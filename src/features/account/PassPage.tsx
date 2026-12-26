@@ -19,7 +19,7 @@ function Mark({ included }: { included: boolean }) {
   const Icon = included ? Check : Minus
   return (
     <>
-      <Icon aria-hidden className={included ? 'mx-auto size-5 text-leaf' : 'mx-auto size-5 text-muted-foreground'} />
+      <Icon aria-hidden className={included ? 'mx-auto size-5' : 'mx-auto size-5 text-muted-foreground'} />
       <span className="sr-only">{included ? '使える' : '含まれない'}</span>
     </>
   )
@@ -46,26 +46,26 @@ export function PassPage() {
           </Link>
         </Button>
         <h1 className="mt-2 text-2xl font-bold">シーズンパス</h1>
-        <p className="mt-2 text-muted-foreground">
+        <p className="mt-2 leading-relaxed text-muted-foreground">
           記録はずっと無料。自己PRを書く時期だけ、パスを使う。
         </p>
       </header>
 
-      <table className="w-full overflow-hidden rounded-2xl bg-card text-sm">
+      <table className="w-full">
         <caption className="sr-only">無料とシーズンパスでできることの比較</caption>
         <thead>
           <tr className="border-b">
-            <th scope="col" className="px-4 py-3 text-left font-bold">できること</th>
+            <th scope="col" className="py-3 pr-3 text-left font-bold">できること</th>
             <th scope="col" className="w-16 py-3 font-bold">無料</th>
-            <th scope="col" className="w-20 bg-accent py-3 font-bold">パス</th>
+            <th scope="col" className="w-20 bg-muted py-3 font-bold">パス</th>
           </tr>
         </thead>
         <tbody>
           {FEATURES.map(({ label, free }) => (
             <tr key={label} className="border-b last:border-b-0">
-              <th scope="row" className="px-4 py-3 text-left font-normal">{label}</th>
+              <th scope="row" className="py-3 pr-3 text-left font-normal">{label}</th>
               <td className="py-3 text-center"><Mark included={free} /></td>
-              <td className="bg-accent py-3 text-center"><Mark included /></td>
+              <td className="bg-muted py-3 text-center"><Mark included /></td>
             </tr>
           ))}
         </tbody>
@@ -83,7 +83,7 @@ export function PassPage() {
         ) : (
           <>
             <p>
-              <span className="text-3xl font-bold">{PASS_PRICE}</span>
+              <span className="text-2xl font-bold">{PASS_PRICE}</span>
               <span className="ml-2 text-muted-foreground">/ {PASS_MONTHS}か月</span>
             </p>
             <Button size="lg" onClick={purchase}>

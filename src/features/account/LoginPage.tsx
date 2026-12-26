@@ -16,7 +16,7 @@ export function LoginPage() {
         <p className="text-muted-foreground">1日1問、1分で、自己PRのタネを貯める</p>
       </header>
       <AuthForm mode="login" onSubmit={({ email, password }) => signIn(email, password)} />
-      <Button asChild variant="link">
+      <Button asChild variant="ghost">
         <Link to="/signup">はじめての方は新規登録</Link>
       </Button>
     </main>

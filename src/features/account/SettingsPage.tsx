@@ -28,7 +28,7 @@ import { formatPassUntil, isPassActive } from './pass'
 function Section({ title, children }: { title: string; children: ReactNode }) {
   const id = useId()
   return (
-    <section aria-labelledby={id} className="grid gap-4 rounded-2xl bg-card p-5">
+    <section aria-labelledby={id} className="grid gap-4 py-6">
       <h2 id={id} className="font-bold">{title}</h2>
       {children}
     </section>
@@ -60,7 +60,7 @@ function ProfileSection() {
             onChange={(e) => setName(e.target.value)}
             autoComplete="nickname"
           />
-          <Button type="submit" className="h-12" disabled={name === saved}>
+          <Button type="submit" variant="secondary" className="h-12" disabled={name === saved}>
             保存
           </Button>
         </div>
@@ -77,7 +77,7 @@ function ThemeSection() {
     setTheme(value as Theme)
     setCurrent(value as Theme)
   }
-  const item = 'h-12 flex-1 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground'
+  const item = 'h-12 flex-1 data-[state=on]:bg-secondary data-[state=on]:font-bold data-[state=on]:text-secondary-foreground'
   return (
     <Section title="画面の明るさ">
       <ToggleGroup
@@ -166,13 +166,13 @@ export function SettingsPage() {
   const { profile, signOut } = useAuth()
   const passUntil = profile?.pass_until ?? null
   return (
-    <div className="grid gap-5">
-      <h1 className="text-2xl font-bold">設定</h1>
+    <div className="divide-y">
+      <h1 className="pb-4 text-2xl font-bold">設定</h1>
       <ProfileSection />
       <ThemeSection />
       <Link
         to="/pass"
-        className="flex min-h-16 items-center justify-between gap-4 rounded-2xl bg-card p-5 outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        className="flex min-h-16 items-center justify-between gap-4 py-6 outline-none hover:text-muted-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
       >
         <span>
           <span className="block font-bold">シーズンパス</span>
@@ -183,7 +183,7 @@ export function SettingsPage() {
         <ChevronRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
       </Link>
       <DataSection />
-      <div className="grid gap-2">
+      <div className="grid gap-2 pt-6">
         <Button variant="outline" className="h-12" onClick={() => void signOut()}>
           <LogOut aria-hidden />
           ログアウト
